@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { Icon } from 'astro-icon/components';
 import { MIRRORS } from '../../data/mirrors.ts';
@@ -8,6 +9,9 @@ import { t, langFromPath, carouselWords, getFeatures, formatNumber } from '../..
 import StatBadge from '../../components/index/StatBadge.tsx';
 import CtaButton from '../../components/index/CtaButton.tsx';
 import FeatureCard from '../../components/index/FeatureCard.tsx';
+import { screenshots } from '../../assets/screenshots.ts';
+import { partnerLogos } from '../../assets/partners.ts';
+import heroLogo from '../../assets/brand/hero-logo.png';
 
 const lang = langFromPath(Astro.url.pathname)
 const stable = releases.find(r => !r.prerelease)
@@ -21,13 +25,7 @@ const verDisplay = stable ? `v${stable.version}` : pre ? `v${pre.version}${lang 
 
 const features = getFeatures(lang)
 
-const partners = [
-  { img: '/services/curseforge.png', name: 'CurseForge' },
-  { img: '/services/modrinth.svg', name: 'Modrinth' },
-  { img: '/services/ftb.png', name: 'FTB' },
-  { img: '/services/mcmod.png', name: 'MC百科' },
-  { img: '/services/bangbang93.png', name: 'BangBang93' },
-]
+const partners = partnerLogos
 ---
 
 <Base>
@@ -42,7 +40,18 @@ const partners = [
       {/* Page heading (SEO/a11y): visually conveyed by the logo below, so sr-only keeps semantics with zero layout change */}
       <h1 class="sr-only">{t('site.h1', lang)}</h1>
 
-      <img src="/high_logo.svg" alt="QML Launcher" class="mb-6 w-full max-w-xs" />
+      <Picture
+        src={heroLogo}
+        alt="QML Launcher"
+        widths={[320, 640, 960]}
+        sizes="(min-width: 640px) 320px, min(320px, 80vw)"
+        quality={72}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        loading="eager"
+        fetchpriority="high"
+        class="mb-6 h-auto w-full max-w-xs"
+      />
 
       {verDisplay && (
         <StatBadge text={`${verDisplay} · ${lang === 'en' ? 'All Platforms' : '全平台'} · ${t('stats.downloads', lang, { n: formatNumber(stats.totalInstallerDownloads) })}`} />
@@ -83,7 +92,19 @@ const partners = [
           <div class={`w-full sm:w-1/2 ${f.reversed ? 'sm:order-1' : ''}`} data-animate style="transition-delay:380ms">
             <div class="relative">
               <div class="absolute -inset-1 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent opacity-60 blur-sm" />
-              <img src={f.img} alt={f.title} class="relative w-full rounded-xl border border-border/40 shadow-2xl" loading="lazy" />
+              <Picture
+                src={screenshots[f.imgKey]}
+                alt={f.title}
+                widths={[560, 840, 1120]}
+                sizes="(min-width: 1152px) 560px, (min-width: 640px) 45vw, 92vw"
+                quality={65}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+                decoding="async"
+                class="relative h-auto w-full rounded-xl border border-border/40 shadow-2xl"
+              />
             </div>
           </div>
         </div>
@@ -99,7 +120,7 @@ const partners = [
       <p class="mb-10 text-sm text-muted-foreground">{t('partners.desc', lang)}</p>
       <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-12">
         {partners.map(p => (
-          <img src={p.img} alt={p.name} class="h-8 w-auto opacity-50 grayscale transition-all hover:opacity-90 hover:grayscale-0 sm:h-10" loading="lazy" />
+          <img src={p.img.src} width={p.img.width} height={p.img.height} alt={p.name} class="h-8 w-auto opacity-50 grayscale transition-all hover:opacity-90 hover:grayscale-0 sm:h-10" loading="lazy" decoding="async" />
         ))}
       </div>
     </div>

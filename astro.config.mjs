@@ -48,6 +48,14 @@ export default defineConfig({
       rehypePlugins: [rehypeHeadingIds],
     }),
   },
+  // 图片走 Astro 资源管线（<Image>/<Picture> 从 src/assets 导入）：
+  // 1) 产物落到 /_astro/ 下并带内容哈希 → Vercel 自动给 immutable 长缓存；
+  //    public/ 里的裸文件只能拿到 `max-age=0, must-revalidate`，每次导航都要回源校验。
+  // 2) 构建期生成多档宽度 + AVIF/WebP 双格式，移动端不再下载桌面尺寸。
+  // responsiveStyles: false —— 尺寸全部由页面里的 class 控制，不注入额外 img 宽度样式。
+  image: {
+    responsiveStyles: false,
+  },
   integrations: [
     react(),
     icon(),

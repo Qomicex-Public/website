@@ -1,6 +1,8 @@
 ---
+import { getImage } from 'astro:assets';
 import { t, type Lang } from '../i18n';
 import HeaderUI from './Header.tsx';
+import brandLogo from '../assets/brand/logo.png';
 
 const lang = Astro.props.lang as Lang
 const links = [
@@ -13,6 +15,14 @@ const links = [
 ];
 const otherLang: Lang = lang === 'en' ? 'zh' : 'en'
 const switchUrl = otherLang === 'en' ? '/en' + Astro.url.pathname : Astro.url.pathname.replace(/^\/en/, '') || '/'
+
+// 页头 logo 显示高度仅 24px（按 614:748 比例约 20px 宽）。原先是 588KB 的
+// public/logo.svg（内嵌 5 张位图的「假 SVG」），每个页面都要为此付 588KB，
+// 且 public/ 只能拿到 max-age=0 必须逐次回源校验。这里按实际显示尺寸生成
+// 带哈希的位图：24/48/72 三档覆盖 1x~3x DPR，体积 1~4KB，落到 /_astro/ 享 immutable。
+const logoSrc = await getImage({ src: brandLogo, width: 24, format: 'webp', quality: 90 })
+const logo2x = await getImage({ src: brandLogo, width: 48, format: 'webp', quality: 90 })
+const logo3x = await getImage({ src: brandLogo, width: 72, format: 'webp', quality: 90 })
 ---
 
 <HeaderUI
@@ -23,6 +33,10 @@ const switchUrl = otherLang === 'en' ? '/en' + Astro.url.pathname : Astro.url.pa
   switchHref={switchUrl}
   switchLabel={otherLang === 'en' ? 'EN' : '中'}
   switchLang={otherLang}
+  logoSrc={logoSrc.src}
+  logoSrcSet={`${logoSrc.src} 1x, ${logo2x.src} 2x, ${logo3x.src} 3x`}
+  logoWidth={logoSrc.attributes.width}
+  logoHeight={logoSrc.attributes.height}
 />
 <script>
   // 语言切换：记录「用户显式选择」，供 Base.astro 的自动语言重定向读取。

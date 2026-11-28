@@ -16,6 +16,12 @@ export interface HeaderProps {
   switchLabel: string;
   /** 切换目标语言（zh|en）：锚点携带该值，供脚本记录「用户显式选择」 */
   switchLang?: string;
+  /** Logo 图源（由 Header.astro 用 astro:assets 按显示尺寸生成，带内容哈希） */
+  logoSrc: string;
+  /** 1x/2x/3x 图源集，适配不同 DPR */
+  logoSrcSet?: string;
+  logoWidth?: number;
+  logoHeight?: number;
 }
 
 /**
@@ -33,7 +39,7 @@ export interface HeaderProps {
  * 故此处以「Tabs 视觉语言」实现：横排等高铁底边框，
  * 当前项用 border-primary 指示条 + text-foreground + aria-current="page" 表达选中。
  */
-export default function Header({ homeHref, brand, links, currentPath, switchHref, switchLabel, switchLang }: HeaderProps) {
+export default function Header({ homeHref, brand, links, currentPath, switchHref, switchLabel, switchLang, logoSrc, logoSrcSet, logoWidth, logoHeight }: HeaderProps) {
   const norm = (p: string) => (p.endsWith('/') ? p : p + '/');
   const current = currentPath ? norm(currentPath) : '';
   const isActive = (href: string) => {
@@ -45,7 +51,15 @@ export default function Header({ homeHref, brand, links, currentPath, switchHref
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
         <a href={homeHref} className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          <img src="/logo.svg" alt="Qomicex Launcher" className="h-6 w-auto" />
+          <img
+            src={logoSrc}
+            srcSet={logoSrcSet}
+            width={logoWidth}
+            height={logoHeight}
+            alt="Qomicex Launcher"
+            className="h-6 w-auto"
+            decoding="async"
+          />
           <span aria-hidden="true">{brand}</span>
         </a>
         <Button

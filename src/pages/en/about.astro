@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import releases from '../../data/releases.json';
 import contributors from '../../data/contributors.json';
@@ -8,68 +9,65 @@ import ContributorCard from '../../components/about/ContributorCard';
 import FriendsCard from '../../components/about/FriendsCard';
 import { friends } from '../../data/friends.ts';
 import { t, langFromPath } from '../../i18n';
+import brandLogo from '../../assets/brand/logo.png';
+
+// 关于页 logo 显示 56×56，按 3x 生成，避免整页跟着下载 588KB 的 logo.svg
+const aboutLogo = await getImage({ src: brandLogo, width: 168, format: 'webp', quality: 88 })
 
 const lang = langFromPath(Astro.url.pathname)
 const latestStable = releases.find(r => !r.prerelease)
 const latestPre = releases.find(r => r.prerelease)
 const stableVersion = latestStable?.version ?? '—'
+const displayVersion = latestPre
+  ? `${latestPre.version} (Preview)`
+  : latestStable?.version ?? '...'
 ---
 
 <Base title="About" page="about">
   <section data-animate class="mx-auto max-w-3xl px-4 py-16">
 
-    {/* App Info — 岛屿化 */}
     <AppInfoCard
-      logoSrc="/logo.svg"
+      logoSrc={aboutLogo.src}
       logoAlt="Qomicex Launcher"
       name="Qomicex Launcher"
       versionLabel="Version"
-      version={latestPre ? `${latestPre.version}${latestPre.prerelease ? ' (Preview)' : ''}` : latestStable?.version ?? '...' }
-      description="A modern Minecraft launcher with multi-instance management, fast mod installation, account management, multiplayer support, and customizable themes. Fully open-source under GPL-3.0."
+      version={displayVersion}
+      description="Rediscover Minecraft with pure elegance — a modern, fast, and open launcher for creators and players."
       repoUrl="https://github.com/Qomicex-Public/Qomicex.Tauri"
       repoLabel="View Repository"
     />
 
-    {/* Overview — substantive content so the page is not thin */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
       <h2 class="mb-3 text-base font-semibold">Overview</h2>
       <div class="space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Qomicex Launcher (also known as QML Launcher) is a free, open-source launcher for Minecraft: Java Edition,
-          built with Tauri and Rust. The goal is a launcher that starts quickly, uses few resources and offers a clean
-          interface without sacrificing capability. The project is fully open source on GitHub under GPL-3.0, so anyone
-          is free to use, review and redistribute it.
+          Qomicex Launcher (also known as QML Launcher) is a Minecraft launcher with plugin support: instance
+          management, resource downloads, world previews and multiplayer. Available for Windows, macOS and Linux. The
+          source code is published on GitHub under the GPL-3.0 license, so anyone is free to use, review and
+          redistribute it.
         </p>
         <p>
-          Rather than only launching the game, QML brings the tasks you repeat every day into one place: creating and
-          isolating multiple instances, searching and installing mods and modpacks from Modrinth and CurseForge,
-          resolving prerequisite dependencies automatically, storing and switching accounts securely, and playing
-          together over EasyTier mesh networking. It also covers auxiliary work such as editing game options and world
-          settings, previewing worlds, and rendering <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.litematic</code> schematics.
-        </p>
-        <p>
-          In non-Chinese locales, signing in with a Microsoft account is required before third-party accounts can be
-          added; this restriction exists to comply with platform licensing requirements. We recommend and prioritise
-          signing in with a legitimate Microsoft account.
+          From v0.1.4-beta3.0 onward, you need to sign in with a legitimate Microsoft account before you can add
+          third-party accounts. This restriction exists to comply with platform licensing requirements and regulatory
+          compliance. We recommend and prioritise signing in with a Microsoft account.
         </p>
       </div>
     </div>
 
-    {/* Feature summary */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
-      <h2 class="mb-3 text-base font-semibold">What it does</h2>
+      <h2 class="mb-3 text-base font-semibold">Features at a Glance</h2>
       <ul class="ml-5 list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
-        <li><strong class="text-foreground">Multi-instance management</strong>: per-instance Java, memory, window options and launch arguments, with version isolation, backup and restore.</li>
-        <li><strong class="text-foreground">Game and loader installs</strong>: Minecraft from 1.6 through the latest release, plus Forge, Fabric, Quilt, NeoForge and OptiFine.</li>
-        <li><strong class="text-foreground">Resource center</strong>: Modrinth and CurseForge integration with filtering by version, loader and category, dependency inspection, and direct install into a chosen instance.</li>
-        <li><strong class="text-foreground">Account management</strong>: Microsoft, Yggdrasil (third-party login) and Unified Pass, with credentials encrypted locally and bound to the machine identifier.</li>
-        <li><strong class="text-foreground">Multiplayer</strong>: EasyTier-based networking; join with a room code, no public IP or manual port forwarding required.</li>
-        <li><strong class="text-foreground">Companion tools</strong>: graphical editing of game options and world settings, world map preview, and isometric schematic preview for <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.litematic</code> blueprints.</li>
-        <li><strong class="text-foreground">Updates</strong>: built-in update checks and installation, with separate stable and preview channels.</li>
+        <li><strong class="text-foreground">Plugins</strong>: install third-party plugins to extend the interface and functionality — pages, overlay windows, menu entries, themes and dashboard widgets. The plugin store provides browsing, installation, updates and ratings.</li>
+        <li><strong class="text-foreground">Instances and accounts</strong>: instances are isolated, each with its own mods, saves, settings and launch arguments; they can be grouped, given custom icons, imported and exported. Supports Microsoft accounts, LittleSkin and offline accounts, and checks the Java runtime before launch.</li>
+        <li><strong class="text-foreground">Resources and downloads</strong>: search and install mods, modpacks, resource packs and shaders across Modrinth, CurseForge, FTB, Technic and MCMod. Required dependencies are detected and installed automatically, with multi-threaded segmented downloads, pause/resume and custom proxies.</li>
+        <li><strong class="text-foreground">Modpacks</strong>: import CurseForge, Modrinth, FTB, Technic and MultiMC modpacks and export to CurseForge zip or Modrinth mrpack. Failed updates roll back automatically without deleting the instance.</li>
+        <li><strong class="text-foreground">World preview</strong>: view saves without starting the game — the world map shows explored areas with a height filter for caves and underground structures, waypoints from JourneyMap, Xaero's Minimap and VoxelMap are displayed, and <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.litematic</code> files open in 3D with layer clipping and a material list.</li>
+        <li><strong class="text-foreground">Multiplayer</strong>: P2P multiplayer without a public IP address or port forwarding, joined by room code. Hosts can view the member list and remove members, and players on other launchers can join the same room.</li>
+        <li><strong class="text-foreground">Appearance</strong>: dark, light and system themes, custom accent colour, frosted and liquid glass surfaces, image/animated/video backgrounds, custom fonts and theme packs, with freely arranged dashboard widgets.</li>
+        <li><strong class="text-foreground">Other</strong>: crash analysis that classifies a log by problem type and identifies the mod involved, batch mod update checks, favourites with folders and notes, live logs with export, automatic updates, and <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">qomicex-launcher://</code> links that open an instance directly.</li>
       </ul>
     </div>
 
-    {/* System requirements */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
       <h2 class="mb-3 text-base font-semibold">System Requirements</h2>
       <div class="overflow-x-auto">
@@ -101,7 +99,6 @@ const stableVersion = latestStable?.version ?? '—'
       </p>
     </div>
 
-    {/* Version Info — 原样保留 */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
       <h2 class="mb-3 text-base font-semibold">Version Info</h2>
       <div class="rounded-lg bg-background p-4 text-sm">
@@ -119,7 +116,6 @@ const stableVersion = latestStable?.version ?? '—'
       </p>
     </div>
 
-    {/* Open source and contributing */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
       <h2 class="mb-3 text-base font-semibold">Open Source &amp; Contributing</h2>
       <div class="space-y-3 text-sm leading-relaxed text-muted-foreground">
@@ -133,14 +129,14 @@ const stableVersion = latestStable?.version ?? '—'
           <li>Before filing an issue, you may also find an answer in the <a href="/en/faq" class="text-primary underline underline-offset-2">FAQ</a> or the <a href="https://docs.qomicex.top" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">documentation</a>.</li>
         </ul>
         <p>
-          This is an independent third-party tool with no affiliation, sponsorship or endorsement from Mojang Studios,
-          Microsoft Corporation or their affiliates. Minecraft is a trademark of Mojang AB. If you do not own a
-          legitimate copy of the game, please purchase one through official channels.
+          Game files are downloaded from Mojang's official servers and their public mirrors. This project does not
+          host or redistribute Minecraft itself. Qomicex Launcher is a third-party tool with no affiliation,
+          sponsorship or endorsement from Mojang, Microsoft or NetEase. Minecraft is a trademark of Mojang AB. If you
+          do not own a legitimate copy of the game, please purchase one through official channels.
         </p>
       </div>
     </div>
 
-    {/* Contributors — 岛屿化 */}
     <div class="mb-4 rounded-xl border border-border bg-card p-6">
       <h2 class="mb-3 text-base font-semibold">Developers</h2>
       {contributors.length === 0 && <p class="text-sm text-muted-foreground">No contributor information.</p>}
@@ -156,7 +152,6 @@ const stableVersion = latestStable?.version ?? '—'
       </div>
     </div>
 
-    {/* Friends — complementary sites in the same ecosystem */}
     <FriendsCard
       title={t('about.friends', lang)}
       items={friends.map(f => ({ name: f.name, url: f.url, desc: f.desc[lang] }))}

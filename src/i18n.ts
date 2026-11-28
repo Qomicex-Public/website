@@ -321,33 +321,52 @@ export const carouselWords: Record<Lang, string[]> = {
   en: ['Multi-instance', 'Quick Mod Install', 'Account Management', 'Multiplayer', 'Custom Themes'],
 }
 
+/** 功能截图在 src/assets 中的键，与 getFeatures() 返回顺序一一对应 */
+export type FeatureImageKey =
+  | 'home'
+  | 'instances'
+  | 'accounts'
+  | 'download-instance'
+  | 'resource-center'
+  | 'download-management'
+  | 'instance-detail'
+  | 'game-settings'
+  | 'world-settings'
+  | 'world-preview'
+  | 'projection-preview'
+  | 'download-mod'
+  | 'online'
+
 export interface FeatureData {
-  img: string
+  imgKey: FeatureImageKey
   title: string
   desc: string
   tags: string[]
   reversed: boolean
 }
 
+// 图片资源本身在 src/assets/screenshots.ts 里 import（二进制资源需要被 Vite
+// 静态分析），这里只保留「第 i 个功能用哪张图」的顺序契约，避免 i18n 层耦合文件系统。
+const featureImageOrder: FeatureImageKey[] = [
+  'home',
+  'instances',
+  'accounts',
+  'download-instance',
+  'resource-center',
+  'download-management',
+  'instance-detail',
+  'game-settings',
+  'world-settings',
+  'world-preview',
+  'projection-preview',
+  'download-mod',
+  'online',
+]
+
 export function getFeatures(lang: Lang): FeatureData[] {
   const data = lang === 'en' ? featureDataEn : featureDataZh
-  const images = [
-    '/screenshots/home.webp',
-    '/screenshots/instances.webp',
-    '/screenshots/accounts.webp',
-    '/screenshots/download-instance.webp',
-    '/screenshots/resource-center.webp',
-    '/screenshots/download-management.webp',
-    '/screenshots/instance-detail.webp',
-    '/screenshots/game-settings.webp',
-    '/screenshots/world-settings.webp',
-    '/screenshots/world-preview.webp',
-    '/screenshots/projection-preview.webp',
-    '/screenshots/download-mod.webp',
-    '/screenshots/online.webp',
-  ]
   return data.map((d, i) => ({
-    img: images[i],
+    imgKey: featureImageOrder[i],
     title: d.title,
     desc: d.desc,
     tags: d.tags,
