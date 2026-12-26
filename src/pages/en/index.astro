@@ -204,9 +204,10 @@ const partners = partnerLogos
     var candidates = assets.filter(function (a) {
       if (a.name.endsWith('.sig') || a.name.endsWith('.json')) return false
       if (a.name.includes('update-fragment') || a.name === 'latest.json' || a.name === 'beta.json') return false
+      if (a.name.indexOf('qomicex-update-') === 0) return false
       if (a.name === 'Qomicex.Launcher.exe') return false
       if (plat === 'windows') {
-        if (a.platform !== 'windows') return false
+        if (a.platform !== 'windows' || !/\.(exe|msi)$/i.test(a.name)) return false
         if (arch === 'ARM64') return /arm|aarch64/i.test(a.name)
         return /x64/i.test(a.name) && !/arm|aarch64/i.test(a.name)
       }
@@ -314,15 +315,41 @@ const partners = partnerLogos
     $.thanksClose = document.getElementById('dl-thanks-close')
     $.retry = document.getElementById('dl-retry')
     $.preBtn = document.getElementById('dl-pre-btn')
+    syncPlatforms()
   }
 
   function getAssets() { return $.isPre ? preAssets : stableAssets }
   function getTag() { return $.isPre ? preTag : stableTag }
-  function getTypeLabels(arch) {
-    var c = PLATFORMS[$.currentPlat]
+  function typeLabelsFor(plat, arch, assets) {
+    var c = PLATFORMS[plat]
     if (!c) return []
-    var a = arch || $.currentArch
-    return (c.archTypeLabels && c.archTypeLabels[a]) || c.typeLabels
+    var labels = (c.archTypeLabels && c.archTypeLabels[arch]) || c.typeLabels
+    return labels.filter(function (label) { return !!matchAsset(assets, plat, arch, label) })
+  }
+  function archLabelsFor(plat, assets) {
+    var c = PLATFORMS[plat]
+    if (!c) return []
+    return c.archLabels.filter(function (arch) { return typeLabelsFor(plat, arch, assets).length > 0 })
+  }
+  function getTypeLabels(arch) {
+    return typeLabelsFor($.currentPlat, arch || $.currentArch, getAssets())
+  }
+  function syncPlatforms() {
+    var assets = getAssets()
+    var firstAvailable = ''
+    document.querySelectorAll('.dl-plat').forEach(function (b) {
+      var id = b.getAttribute('data-plat')
+      var ok = archLabelsFor(id, assets).length > 0
+      b.style.display = ok ? '' : 'none'
+      if (ok && !firstAvailable) firstAvailable = id
+    })
+    if (!firstAvailable) return
+    if (archLabelsFor($.currentPlat, assets).length === 0) $.currentPlat = firstAvailable
+    var archs = archLabelsFor($.currentPlat, assets)
+    if (archs.indexOf($.currentArch) === -1) {
+      var preferred = detectArch($.currentPlat, navigator.userAgent)
+      $.currentArch = archs.indexOf(preferred) !== -1 ? preferred : archs[0]
+    }
   }
 
   function initPlatformType(reset) {
@@ -399,10 +426,11 @@ const partners = partnerLogos
     $.overlay.classList.remove('opacity-0', 'pointer-events-none')
     setTimeout(function () { $.dialog.classList.remove('scale-95') }, 30)
     renderSourceList()
+    syncPlatforms()
     highlightPlat($.currentPlat)
-    var platConfig = PLATFORMS[$.currentPlat]
-    if (platConfig) {
-      renderArchs(platConfig.archLabels, $.currentArch)
+    var archs = archLabelsFor($.currentPlat, getAssets())
+    if (archs.length) {
+      renderArchs(archs, $.currentArch)
       initPlatformType(true)
       showArchTypeAndLink()
     }
@@ -517,14 +545,15 @@ const partners = partnerLogos
 
   function switchPlat(id) {
     if (id === $.currentPlat) return
+    var archs = archLabelsFor(id, getAssets())
+    if (!archs.length) return
     $.currentPlat = id
     highlightPlat(id)
-    var platConfig = PLATFORMS[id]
-    if (!platConfig) return
-    var arch = detectArch(id, navigator.userAgent)
+    var preferred = detectArch(id, navigator.userAgent)
+    var arch = archs.indexOf(preferred) !== -1 ? preferred : archs[0]
     hideArchTypeAndLink()
     setTimeout(function () {
-      renderArchs(platConfig.archLabels, arch)
+      renderArchs(archs, arch)
       initPlatformType(true)
       showArchTypeAndLink()
       $.currentArch = arch
