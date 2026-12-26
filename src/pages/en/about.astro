@@ -86,7 +86,7 @@ const displayVersion = latestPre
                 <td class="py-2 pr-4 text-foreground">{p.os}</td>
                 <td class="py-2 pr-4 text-muted-foreground">{p.arch}</td>
                 <td class="py-2 pr-4 text-muted-foreground">{p.minVersion}</td>
-                <td class="py-2 text-muted-foreground">{p.packageType}{p.note ? ` (${p.note})` : ''}</td>
+                <td class="py-2 text-muted-foreground">{p.packageType}{p.noteEn || p.note ? ` (${p.noteEn ?? p.note})` : ''}</td>
               </tr>
             ))}
           </tbody>

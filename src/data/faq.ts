@@ -28,7 +28,7 @@ const faqZh: FaqItem[] = [
   {
     question: '启动器支持哪些操作系统？',
     answer:
-      '支持 Windows（x64 / ARM64）、macOS（Intel x64 / Apple Silicon）与 Linux（x64 / ARM64，AppImage、DEB、RPM 三种包格式）。Linux 另提供 LoongArch64 与 RISC-V 64 的实验性构建，稳定性尚未保证。各平台最低系统版本见下载页的系统要求表。',
+      '支持 Windows（x64 / ARM64）、macOS（Intel x64 / Apple Silicon）、Linux（x64 / ARM64 / LoongArch64，AppImage、DEB、RPM，LoongArch64 提供 DEB / RPM）、FreeBSD（x64 / ARM64，tar.gz）与 Android（arm64-v8a / armeabi-v7a / x86_64，APK）。Linux 另提供 RISC-V 64 的实验性构建，稳定性尚未保证。各平台最低系统版本见下载页的系统要求表。',
   },
   {
     question: '为什么启动器需要 Java？要装哪个版本？',
@@ -111,7 +111,7 @@ const faqEn: FaqItem[] = [
   {
     question: 'Which operating systems are supported?',
     answer:
-      'Windows (x64 / ARM64), macOS (Intel x64 / Apple Silicon) and Linux (x64 / ARM64, available as AppImage, DEB or RPM). Experimental builds exist for LoongArch64 and RISC-V 64 on Linux, though their stability is not guaranteed. Minimum OS versions are listed in the system requirements table on the download page.',
+      'Windows (x64 / ARM64), macOS (Intel x64 / Apple Silicon), Linux (x64 / ARM64 / LoongArch64; AppImage, DEB or RPM, with LoongArch64 available as DEB / RPM), FreeBSD (x64 / ARM64, tar.gz) and Android (arm64-v8a / armeabi-v7a / x86_64, APK). Experimental builds exist for RISC-V 64 on Linux, though their stability is not guaranteed. Minimum OS versions are listed in the system requirements table on the download page.',
   },
   {
     question: 'Why does the launcher need Java, and which version?',

@@ -7,8 +7,10 @@ import { t, langFromPath } from '../../i18n';
 const lang = langFromPath(Astro.url.pathname)
 
 function archLabel(name: string): string {
-  if (/aarch64|arm64/.test(name)) return 'ARM64'
-  if (/x64|x86_64|amd64/.test(name)) return 'x64'
+  if (/loong64|loongarch/i.test(name)) return 'LoongArch64'
+  if (/armeabi-v7a|armv7|arm32/i.test(name)) return 'ARM32'
+  if (/aarch64|arm64/i.test(name)) return 'ARM64'
+  if (/x64|x86_64|amd64/i.test(name)) return 'x64'
   return ''
 }
 
@@ -19,6 +21,7 @@ function extLabel(name: string): string {
   if (name.endsWith('.AppImage')) return 'AppImage'
   if (name.endsWith('.deb')) return 'DEB'
   if (name.endsWith('.rpm')) return 'RPM'
+  if (name.endsWith('.apk')) return 'APK'
   return ''
 }
 
@@ -27,6 +30,8 @@ function platLabel(platform: string): string {
   if (platform === 'macos-arm') return 'macOS (ARM)'
   if (platform === 'macos-intel') return 'macOS (Intel)'
   if (platform === 'linux') return 'Linux'
+  if (platform === 'freebsd') return 'FreeBSD'
+  if (platform === 'android') return 'Android'
   return platform
 }
 

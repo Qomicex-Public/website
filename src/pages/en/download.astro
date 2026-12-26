@@ -91,7 +91,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
           rows={platforms.map((p) => ({
             os: p.os,
             arch: p.arch,
-            note: p.note,
+            note: p.noteEn ?? p.note,
             minVersion: p.minVersion,
             status: lang === 'en' && p.status === '稳定' ? 'Stable' : p.status,
             packageType: p.packageType,
@@ -108,9 +108,11 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             <p>
               Use the version selector above to switch between stable and preview builds. Stable builds have gone
               through full testing and are the right choice for everyday play; preview builds include new features
-              earlier but may contain undiscovered issues. Packages are separated by platform and architecture: the
-              ARM64 builds for Windows and Linux only apply to ARM hardware such as Snapdragon laptops or Raspberry
-              Pi, so on ordinary x86 computers choose the x64 package.
+              earlier but may contain undiscovered issues. Packages are separated by platform and architecture. The
+              ARM64 builds for Windows, Linux and FreeBSD only apply to ARM hardware such as Snapdragon laptops or
+              Raspberry Pi, so on ordinary x86 computers choose the x64 package. On Android pick the ABI matching your
+              device (most modern devices are arm64-v8a); LoongArch64 devices should pick LoongArch64 under Linux
+              (DEB / RPM only).
             </p>
           </div>
           <div>
@@ -118,7 +120,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             <ol class="ml-5 list-decimal space-y-1.5">
               <li>Click the download button above and pick your platform, architecture and package type.</li>
               <li>Choose a download source. The default proxy download works well on mainland Chinese networks; if it is unavailable, switch to the mirror or direct GitHub source.</li>
-              <li>Run the installer once the download finishes: <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code> on Windows, <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code> on macOS, and AppImage / DEB / RPM on Linux.</li>
+              <li>Run the installer once the download finishes: <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code> on Windows, <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code> on macOS, AppImage / DEB / RPM on Linux, extract and run the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.tar.gz</code> on FreeBSD, and install the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.apk</code> on Android.</li>
               <li>If macOS reports that the developer cannot be verified on first launch, allow the app under System Settings &rarr; Privacy &amp; Security.</li>
               <li>Create an instance, pick a game version and loader, and the launcher will fetch the required files and Java runtime automatically.</li>
             </ol>
@@ -136,8 +138,8 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
           <div>
             <h3 class="mb-1.5 font-medium text-foreground">Trouble installing?</h3>
             <p>
-              Common causes are an OS older than the minimum requirement, the wrong architecture (an ARM64 package on
-              an x64 system), or a missing Java runtime. More troubleshooting steps are in the
+              Common causes are an OS older than the minimum requirement, the wrong architecture or Android ABI
+              (such as an ARM64 package on an x64 system), or a missing Java runtime. More troubleshooting steps are in the
               <a href={lang === 'en' ? '/en/faq' : '/faq'} class="text-primary underline underline-offset-2">FAQ</a>, or
               see the illustrated installation guide in the
               <a href="https://docs.qomicex.top" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">documentation</a>.
@@ -158,7 +160,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
 
     <h3 class="mb-5 text-lg font-semibold">{t('dlmodal.platform', lang)}</h3>
 
-    <div class="flex gap-2 mb-5" id="dl-plats">
+    <div class="grid grid-cols-3 gap-2 mb-5" id="dl-plats">
       <button data-plat="windows" class="dl-plat flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-border px-3 py-4 text-sm font-medium transition-all hover:border-primary/40 active:scale-[0.97]">
         <Icon name="fa6-brands:windows" class="size-6 text-muted-foreground" />Windows
       </button>
@@ -168,16 +170,22 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
       <button data-plat="linux" class="dl-plat flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-border px-3 py-4 text-sm font-medium transition-all hover:border-primary/40 active:scale-[0.97]">
         <Icon name="lucide:terminal" class="size-6 text-muted-foreground" />Linux
       </button>
+      <button data-plat="freebsd" class="dl-plat flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-border px-3 py-4 text-sm font-medium transition-all hover:border-primary/40 active:scale-[0.97]">
+        <Icon name="fa6-brands:freebsd" class="size-6 text-muted-foreground" />FreeBSD
+      </button>
+      <button data-plat="android" class="dl-plat flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-border px-3 py-4 text-sm font-medium transition-all hover:border-primary/40 active:scale-[0.97]">
+        <Icon name="fa6-brands:android" class="size-6 text-muted-foreground" />Android
+      </button>
     </div>
 
     <div id="dl-arch-section" class="mb-5 opacity-0 translate-y-2 transition-all duration-500 ease-out pointer-events-none">
       <p class="mb-2 text-xs text-muted-foreground">{t('dlmodal.arch', lang)}</p>
-      <div class="flex gap-2" id="dl-archs"></div>
+      <div class="flex flex-wrap gap-2" id="dl-archs"></div>
     </div>
 
     <div id="dl-type-section" class="mb-5 opacity-0 translate-y-2 transition-all duration-500 ease-out pointer-events-none">
       <p class="mb-2 text-xs text-muted-foreground">{t('dlmodal.type', lang)}</p>
-      <div class="flex gap-2" id="dl-types"></div>
+      <div class="flex flex-wrap gap-2" id="dl-types"></div>
     </div>
 
     <!-- Download source -->
@@ -235,8 +243,20 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
         if (pkgType === 'AppImage' && !a.name.endsWith('.AppImage')) return false
         if (pkgType === 'DEB' && !a.name.endsWith('.deb')) return false
         if (pkgType === 'RPM' && !a.name.endsWith('.rpm')) return false
+        if (arch === 'LoongArch64') return /loong64|loongarch/i.test(a.name)
         if (arch === 'ARM64') return /arm|aarch64/i.test(a.name)
         return /x64|x86_64|amd64/i.test(a.name)
+      }
+      if (plat === 'freebsd') {
+        if (a.platform !== 'freebsd' || !a.name.endsWith('.tar.gz')) return false
+        if (arch === 'ARM64') return /arm64|aarch64/i.test(a.name)
+        return /x64|x86_64|amd64/i.test(a.name) && !/arm|aarch64/i.test(a.name)
+      }
+      if (plat === 'android') {
+        if (a.platform !== 'android' || !a.name.endsWith('.apk')) return false
+        if (arch.indexOf('ARM64') === 0) return /arm64-v8a|arm64/i.test(a.name)
+        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32/i.test(a.name)
+        return /x86_64|x64/i.test(a.name)
       }
       return false
     })
@@ -244,28 +264,41 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
   }
 
   function extLabel(name) {
-    var m = name.match(/\.(exe|msi|dmg|AppImage|tar\.gz)$/)
+    var m = name.match(/\.(exe|msi|dmg|AppImage|tar\.gz|apk)$/)
     return m ? m[1] : ''
   }
 
   var PLATFORMS = {
     windows: { archLabels: ['x64', 'ARM64'], typeLabels: ['EXE'] },
     macos: { archLabels: ['Intel (x64)', 'Apple Silicon (ARM64)'], typeLabels: ['DMG', 'TAR.GZ'] },
-    linux: { archLabels: ['x64', 'ARM64'], typeLabels: ['AppImage', 'DEB', 'RPM'] },
+    linux: {
+      archLabels: ['x64', 'ARM64', 'LoongArch64'],
+      typeLabels: ['AppImage', 'DEB', 'RPM'],
+      archTypeLabels: { LoongArch64: ['DEB', 'RPM'] },
+    },
+    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['TAR.GZ'] },
+    android: { archLabels: ['ARM64 (arm64-v8a)', 'ARM32 (armeabi-v7a)', 'x86_64'], typeLabels: ['APK'] },
+  }
+
+  function detectArch(plat, ua) {
+    if (plat === 'macos') return (/arm|aarch64/i.test(ua)) ? 'Apple Silicon (ARM64)' : 'Intel (x64)'
+    if (plat === 'android') {
+      if (/x86_64|amd64|x64/i.test(ua)) return 'x86_64'
+      if (/armv7|armeabi|arm32/i.test(ua) || (/arm/i.test(ua) && !/arm64|aarch64|armv8/i.test(ua))) return 'ARM32 (armeabi-v7a)'
+      return 'ARM64 (arm64-v8a)'
+    }
+    if (plat === 'linux' && /loongarch|loong64/i.test(ua)) return 'LoongArch64'
+    return (/arm|aarch64/i.test(ua)) ? 'ARM64' : 'x64'
   }
 
   function detect() {
     var ua = navigator.userAgent
     var plat = 'windows'
-    if (/mac/i.test(ua) && !/windows/i.test(ua)) plat = 'macos'
+    if (/android/i.test(ua)) plat = 'android'
+    else if (/freebsd/i.test(ua)) plat = 'freebsd'
+    else if (/mac/i.test(ua) && !/windows/i.test(ua)) plat = 'macos'
     else if (/linux/i.test(ua)) plat = 'linux'
-    var arch
-    if (plat === 'macos') {
-      arch = (/arm|aarch64/i.test(ua)) ? 'Apple Silicon (ARM64)' : 'Intel (x64)'
-    } else {
-      arch = (/arm|aarch64/i.test(ua)) ? 'ARM64' : 'x64'
-    }
-    return { plat: plat, arch: arch }
+    return { plat: plat, arch: detectArch(plat, ua) }
   }
 
   var sources = [
@@ -310,7 +343,12 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
 
   function getAssets() { return $.isPre ? preAssets : stableAssets }
   function getTag() { return $.isPre ? preTag : stableTag }
-  function getTypeLabels() { var c = PLATFORMS[$.currentPlat]; return c ? c.typeLabels : [] }
+  function getTypeLabels(arch) {
+    var c = PLATFORMS[$.currentPlat]
+    if (!c) return []
+    var a = arch || $.currentArch
+    return (c.archTypeLabels && c.archTypeLabels[a]) || c.typeLabels
+  }
 
   // —— 版本选择（复用既有 $.isPre 语义，不改变下载匹配逻辑）——
   function selectVersion(id) {
@@ -337,10 +375,13 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
   function platDisplayName(id) {
     if (id === 'macos') return 'macOS'
     if (id === 'linux') return 'Linux'
+    if (id === 'freebsd') return 'FreeBSD'
+    if (id === 'android') return 'Android'
     return 'Windows'
   }
   function archDisplayName(plat, arch) {
     if (plat === 'macos') return arch === 'Apple Silicon (ARM64)' ? 'ARM64' : 'x64'
+    if (plat === 'android') return arch.indexOf('ARM64') === 0 ? 'ARM64' : (arch.indexOf('ARM32') === 0 ? 'ARM32' : arch)
     return arch
   }
   function platMinVersion(plat) {
@@ -355,13 +396,15 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
     if ($.recoMin) $.recoMin.textContent = platMinVersion($.currentPlat)
   }
 
-  function initPlatformType() {
+  function initPlatformType(reset) {
     var labels = getTypeLabels()
     if (labels.length > 1) {
-      renderTypes(labels, labels[0])
+      if (reset || labels.indexOf($.currentType) === -1) $.currentType = labels[0]
+      renderTypes(labels, $.currentType)
       $.typeSection.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none')
     } else {
       $.currentType = labels[0] || ''
+      $.typeContainer.innerHTML = ''
       $.typeSection.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none')
     }
   }
@@ -431,7 +474,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
     var platConfig = PLATFORMS[$.currentPlat]
     if (platConfig) {
       renderArchs(platConfig.archLabels, $.currentArch)
-      initPlatformType()
+      initPlatformType(true)
       showArchTypeAndLink()
     }
   }
@@ -498,6 +541,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
       p.className = 'dl-arch cursor-pointer rounded-lg border px-3.5 py-2 text-xs font-medium transition-all active:scale-[0.97] ' +
         (p.getAttribute('data-arch') === label ? 'border-primary/40 bg-primary/5 text-primary' : 'border-border text-muted-foreground hover:text-foreground')
     })
+    initPlatformType()
     updateLink()
   }
 
@@ -528,7 +572,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
     var match = matchAsset(assets, $.currentPlat, $.currentArch, $.currentType)
     if (match) {
       $.link.href = assetUrl(match)
-      $.link.textContent = dlText($.currentArch + ' (' + $.currentType + ')')
+      $.link.textContent = dlText(archDisplayName($.currentPlat, $.currentArch) + ' (' + $.currentType + ')')
       $.link.classList.remove('hidden')
     } else {
       $.link.href = 'https://github.com/Qomicex-Public/Qomicex.Tauri/releases/' + (getTag() || 'latest')
@@ -543,17 +587,11 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
     highlightPlat(id)
     var platConfig = PLATFORMS[id]
     if (!platConfig) return
-    var ua = navigator.userAgent
-    var arch
-    if (id === 'macos') {
-      arch = (/arm|aarch64/i.test(ua)) ? 'Apple Silicon (ARM64)' : 'Intel (x64)'
-    } else {
-      arch = (/arm|aarch64/i.test(ua)) ? 'ARM64' : 'x64'
-    }
+    var arch = detectArch(id, navigator.userAgent)
     hideArchTypeAndLink()
     setTimeout(function () {
       renderArchs(platConfig.archLabels, arch)
-      initPlatformType()
+      initPlatformType(true)
       showArchTypeAndLink()
       $.currentArch = arch
     }, 300)

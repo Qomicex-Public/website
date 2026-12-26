@@ -5,15 +5,15 @@ const zh = {
   'site.titleSuffix': ' | Qomicex Launcher | QML 启动器',
   'site.homeTitle': 'Qomicex Launcher | QML 启动器 - 现代化的 Minecraft 启动器',
   'site.h1': 'Qomicex Launcher | QML 启动器 — 现代化的 Minecraft 启动器',
-  'site.description': 'Qomicex Launcher（QML 启动器）是免费开源的 Minecraft 启动器，支持多实例管理、模组与整合包安装、账户管理、多人联机与个性化主题，兼容 Windows、macOS 和 Linux，下载即用。',
+  'site.description': 'Qomicex Launcher（QML 启动器）是免费开源的 Minecraft 启动器，支持多实例管理、模组与整合包安装、账户管理、多人联机与个性化主题，兼容 Windows、macOS、Linux、FreeBSD 与 Android，下载即用。',
   'site.keywords': 'QML, QML启动器, Qomicex启动器, Qomicex Launcher, Minecraft启动器, 我的世界启动器, 多实例管理, 模组安装',
 
   // 各页专属 SEO 标题与描述（避免多页共用同一 description 被搜索引擎判为重复内容）
   // 这些 title 是「完整标题」，自带品牌词，Base.astro 不会再拼接 site.titleSuffix
   'seo.about.title': '关于 Qomicex Launcher（QML 启动器）— 开源免费的 Minecraft 启动器',
-  'seo.about.desc': 'Qomicex Launcher（QML 启动器）是采用 GPL-3.0 开源协议的免费 Minecraft 启动器，支持多实例管理、模组安装、账户管理与多人联机，兼容 Windows、macOS 与 Linux 全平台。',
-  'seo.download.title': '下载 Qomicex Launcher（QML 启动器）— Windows、macOS、Linux 全平台安装包',
-  'seo.download.desc': '下载 Qomicex Launcher（QML 启动器）最新版：提供 Windows（x64/ARM64）、macOS（Intel/Apple Silicon）与 Linux（AppImage/DEB/RPM）安装包，含正式版与测试版，支持代理与镜像加速下载。',
+  'seo.about.desc': 'Qomicex Launcher（QML 启动器）是采用 GPL-3.0 开源协议的免费 Minecraft 启动器，支持多实例管理、模组安装、账户管理与多人联机，兼容 Windows、macOS、Linux、FreeBSD 与 Android 全平台。',
+  'seo.download.title': '下载 Qomicex Launcher（QML 启动器）— Windows、macOS、Linux、FreeBSD、Android 多平台安装包',
+  'seo.download.desc': '下载 Qomicex Launcher（QML 启动器）最新版：提供 Windows（x64/ARM64）、macOS（Intel/Apple Silicon）、Linux（x64/ARM64/LoongArch64，AppImage/DEB/RPM）、FreeBSD（x64/ARM64）与 Android（arm64-v8a/armeabi-v7a/x86_64，APK）安装包，含正式版与测试版，支持代理与镜像加速下载。',
   'seo.versions.title': 'Qomicex Launcher（QML 启动器）版本历史 — 全部发行版本与更新说明',
   'seo.versions.desc': '查看 Qomicex Launcher（QML 启动器）的完整版本历史与更新说明，包含每个正式版与测试版的发布日期、更新内容与各平台安装包下载链接。',
   'seo.changelog.title': 'Qomicex Launcher（QML 启动器）更新日志 — 各版本更新内容与发布日期',
@@ -95,15 +95,15 @@ const en: Record<string, string> = {
   'site.titleSuffix': ' | Qomicex Launcher | QML Launcher',
   'site.homeTitle': 'Qomicex Launcher | QML Launcher - A Modern Minecraft Launcher',
   'site.h1': 'Qomicex Launcher | QML Launcher — A Modern Minecraft Launcher',
-  'site.description': 'Qomicex Launcher (QML Launcher) is a free, open-source Minecraft launcher for Windows, macOS and Linux with multi-instance, mod and multiplayer support.',
+  'site.description': 'Qomicex Launcher (QML Launcher) is a free, open-source Minecraft launcher for Windows, macOS, Linux, FreeBSD and Android with multi-instance, mod and multiplayer support.',
   'site.keywords': 'QML, QML Launcher, Qomicex Launcher, Qomicex, Minecraft launcher, Minecraft 启动器',
 
   // Per-page SEO titles and descriptions (avoids many pages sharing one
   // description, which search engines treat as duplicate content).
   'seo.about.title': 'About QML Launcher — Free, Open-Source Minecraft Launcher',
-  'seo.about.desc': 'Qomicex Launcher (QML Launcher) is a free, GPL-3.0 open-source Minecraft launcher for Windows, macOS and Linux, with multi-instance, mod and account management.',
-  'seo.download.title': 'Download QML Launcher — Windows, macOS & Linux',
-  'seo.download.desc': 'Download Qomicex Launcher (QML Launcher) for Windows (x64/ARM64), macOS and Linux (AppImage/DEB/RPM). Stable and preview builds available.',
+  'seo.about.desc': 'Qomicex Launcher (QML Launcher) is a free, GPL-3.0 open-source Minecraft launcher for Windows, macOS, Linux, FreeBSD and Android, with multi-instance, mod and account management.',
+  'seo.download.title': 'Download QML Launcher — Windows, macOS, Linux, FreeBSD & Android',
+  'seo.download.desc': 'Download Qomicex Launcher (QML Launcher) for Windows (x64/ARM64), macOS (Intel/Apple Silicon), Linux (x64/ARM64/LoongArch64, AppImage/DEB/RPM), FreeBSD (x64/ARM64) and Android (arm64-v8a/armeabi-v7a/x86_64, APK). Stable and preview builds available.',
   'seo.versions.title': 'Version History — All QML Launcher Releases',
   'seo.versions.desc': 'Browse the release history of Qomicex Launcher (QML Launcher) - every stable and preview build with dates, changelogs and installer links.',
   'seo.changelog.title': 'Qomicex Launcher (QML Launcher) Changelog — Release Notes by Version',

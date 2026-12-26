@@ -51,12 +51,14 @@ async function fetchAllReleases(url) {
 
 function detectPlatform(name) {
   const n = name.toLowerCase()
-  if (n.includes('windows') || n.includes('win') || n.includes('.msi') || n.includes('.exe')) return 'windows'
+  if (n.includes('windows') || n.includes('.msi') || n.includes('.exe')) return 'windows'
+  if (n.includes('android') || n.endsWith('.apk')) return 'android'
+  if (n.includes('freebsd')) return 'freebsd'
+  if (n.includes('linux') || n.includes('.appimage') || n.includes('.deb') || n.includes('.rpm')) return 'linux'
   if (n.includes('macos') || n.includes('osx') || n.includes('darwin') || n.includes('.dmg') || n.includes('.tar.gz')) {
     if (n.includes('aarch64') || n.includes('arm64') || n.includes('apple-silicon')) return 'macos-arm'
     return 'macos-intel'
   }
-  if (n.includes('linux') || n.includes('.appimage') || n.includes('.deb') || n.includes('.rpm')) return 'linux'
   return undefined
 }
 
