@@ -228,14 +228,14 @@ const partners = partnerLogos
         return /x64|x86_64|amd64/i.test(a.name)
       }
       if (plat === 'freebsd') {
-        if (a.platform !== 'freebsd' || !a.name.endsWith('.tar.gz')) return false
+        if (a.platform !== 'freebsd' || !a.name.endsWith('.pkg')) return false
         if (arch === 'ARM64') return /arm64|aarch64/i.test(a.name)
         return /x64|x86_64|amd64/i.test(a.name) && !/arm|aarch64/i.test(a.name)
       }
       if (plat === 'android') {
         if (a.platform !== 'android' || !a.name.endsWith('.apk')) return false
         if (arch.indexOf('ARM64') === 0) return /arm64-v8a|arm64/i.test(a.name)
-        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32/i.test(a.name)
+        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32|[-_]arm[-_.]/i.test(a.name)
         return /x86_64|x64/i.test(a.name)
       }
       return false
@@ -244,7 +244,7 @@ const partners = partnerLogos
   }
 
   function extLabel(name) {
-    var m = name.match(/\.(exe|msi|dmg|AppImage|tar\.gz|apk)$/)
+    var m = name.match(/\.(exe|msi|dmg|AppImage|pkg|tar\.gz|apk)$/)
     return m ? m[1] : ''
   }
 
@@ -256,7 +256,7 @@ const partners = partnerLogos
       typeLabels: ['AppImage', 'DEB', 'RPM'],
       archTypeLabels: { LoongArch64: ['DEB', 'RPM'] },
     },
-    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['TAR.GZ'] },
+    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['PKG'] },
     android: { archLabels: ['ARM64 (arm64-v8a)', 'ARM32 (armeabi-v7a)', 'x86_64'], typeLabels: ['APK'] },
   }
 

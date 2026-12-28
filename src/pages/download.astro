@@ -99,7 +99,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             arch: p.arch,
             note: p.note,
             minVersion: p.minVersion,
-            status: lang === 'en' && p.status === '稳定' ? 'Stable' : p.status,
+            status: lang === 'en' ? (p.status === '稳定' ? 'Stable' : p.status === '实验性' ? 'Experimental' : p.status) : p.status,
             packageType: p.packageType,
           }))}
         />
@@ -116,6 +116,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
               测试版会提前包含新功能，但可能存在未发现的问题。若你只是想稳定游玩，选择正式版即可。
               安装包按平台与架构区分：Windows、Linux 与 FreeBSD 的 ARM64 包仅适用于 ARM 设备（如骁龙笔记本、树莓派），
               普通 x86 电脑请下载 x64 包；Android 请按设备 ABI 选择（现代设备多为 arm64-v8a）；LoongArch64 设备请选择 Linux 下的 LoongArch64（仅提供 DEB / RPM）。
+              FreeBSD 与 Android 目前为实验性支持。
             </p>
           </div>
           <div>
@@ -123,7 +124,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             <ol class="ml-5 list-decimal space-y-1.5">
               <li>点击上方下载按钮，在弹出的对话框中选择平台、架构与安装包类型。</li>
               <li>选择下载源。默认的代理下载适合中国大陆网络环境；若代理不可用，可切换镜像源或 GitHub 直连。</li>
-              <li>下载完成后运行安装程序：Windows 为 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code>，macOS 为 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code>，Linux 可用 AppImage / DEB / RPM，FreeBSD 解压 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.tar.gz</code> 后运行，Android 安装 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.apk</code>。</li>
+              <li>下载完成后运行安装程序：Windows 为 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code>，macOS 为 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code>，Linux 可用 AppImage / DEB / RPM，FreeBSD 使用 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">pkg add</code> 安装 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.pkg</code>，Android 安装 <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.apk</code>。</li>
               <li>macOS 首次打开若提示「无法验证开发者」，请在「系统设置 → 隐私与安全性」中允许该应用运行。</li>
               <li>启动后新建实例，选择游戏版本与加载器，启动器会自动补全所需文件与 Java 环境。</li>
             </ol>
@@ -249,14 +250,14 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
         return /x64|x86_64|amd64/i.test(a.name)
       }
       if (plat === 'freebsd') {
-        if (a.platform !== 'freebsd' || !a.name.endsWith('.tar.gz')) return false
+        if (a.platform !== 'freebsd' || !a.name.endsWith('.pkg')) return false
         if (arch === 'ARM64') return /arm64|aarch64/i.test(a.name)
         return /x64|x86_64|amd64/i.test(a.name) && !/arm|aarch64/i.test(a.name)
       }
       if (plat === 'android') {
         if (a.platform !== 'android' || !a.name.endsWith('.apk')) return false
         if (arch.indexOf('ARM64') === 0) return /arm64-v8a|arm64/i.test(a.name)
-        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32/i.test(a.name)
+        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32|[-_]arm[-_.]/i.test(a.name)
         return /x86_64|x64/i.test(a.name)
       }
       return false
@@ -265,7 +266,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
   }
 
   function extLabel(name) {
-    var m = name.match(/\.(exe|msi|dmg|AppImage|tar\.gz|apk)$/)
+    var m = name.match(/\.(exe|msi|dmg|AppImage|pkg|tar\.gz|apk)$/)
     return m ? m[1] : ''
   }
 
@@ -277,7 +278,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
       typeLabels: ['AppImage', 'DEB', 'RPM'],
       archTypeLabels: { LoongArch64: ['DEB', 'RPM'] },
     },
-    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['TAR.GZ'] },
+    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['PKG'] },
     android: { archLabels: ['ARM64 (arm64-v8a)', 'ARM32 (armeabi-v7a)', 'x86_64'], typeLabels: ['APK'] },
   }
 

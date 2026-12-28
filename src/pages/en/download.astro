@@ -93,7 +93,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             arch: p.arch,
             note: p.noteEn ?? p.note,
             minVersion: p.minVersion,
-            status: lang === 'en' && p.status === '稳定' ? 'Stable' : p.status,
+            status: lang === 'en' ? (p.status === '稳定' ? 'Stable' : p.status === '实验性' ? 'Experimental' : p.status) : p.status,
             packageType: p.packageType,
           }))}
         />
@@ -112,7 +112,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
               ARM64 builds for Windows, Linux and FreeBSD only apply to ARM hardware such as Snapdragon laptops or
               Raspberry Pi, so on ordinary x86 computers choose the x64 package. On Android pick the ABI matching your
               device (most modern devices are arm64-v8a); LoongArch64 devices should pick LoongArch64 under Linux
-              (DEB / RPM only).
+              (DEB / RPM only). FreeBSD and Android are currently experimental.
             </p>
           </div>
           <div>
@@ -120,7 +120,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
             <ol class="ml-5 list-decimal space-y-1.5">
               <li>Click the download button above and pick your platform, architecture and package type.</li>
               <li>Choose a download source. The default proxy download works well on mainland Chinese networks; if it is unavailable, switch to the mirror or direct GitHub source.</li>
-              <li>Run the installer once the download finishes: <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code> on Windows, <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code> on macOS, AppImage / DEB / RPM on Linux, extract and run the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.tar.gz</code> on FreeBSD, and install the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.apk</code> on Android.</li>
+              <li>Run the installer once the download finishes: <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.exe</code> on Windows, <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.dmg</code> on macOS, AppImage / DEB / RPM on Linux, install the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.pkg</code> with <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">pkg add</code> on FreeBSD, and install the <code class="font-mono text-xs bg-muted text-primary px-1.5 py-0.5 rounded">.apk</code> on Android.</li>
               <li>If macOS reports that the developer cannot be verified on first launch, allow the app under System Settings &rarr; Privacy &amp; Security.</li>
               <li>Create an instance, pick a game version and loader, and the launcher will fetch the required files and Java runtime automatically.</li>
             </ol>
@@ -249,14 +249,14 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
         return /x64|x86_64|amd64/i.test(a.name)
       }
       if (plat === 'freebsd') {
-        if (a.platform !== 'freebsd' || !a.name.endsWith('.tar.gz')) return false
+        if (a.platform !== 'freebsd' || !a.name.endsWith('.pkg')) return false
         if (arch === 'ARM64') return /arm64|aarch64/i.test(a.name)
         return /x64|x86_64|amd64/i.test(a.name) && !/arm|aarch64/i.test(a.name)
       }
       if (plat === 'android') {
         if (a.platform !== 'android' || !a.name.endsWith('.apk')) return false
         if (arch.indexOf('ARM64') === 0) return /arm64-v8a|arm64/i.test(a.name)
-        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32/i.test(a.name)
+        if (arch.indexOf('ARM32') === 0) return /armeabi-v7a|armv7|arm32|[-_]arm[-_.]/i.test(a.name)
         return /x86_64|x64/i.test(a.name)
       }
       return false
@@ -265,7 +265,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
   }
 
   function extLabel(name) {
-    var m = name.match(/\.(exe|msi|dmg|AppImage|tar\.gz|apk)$/)
+    var m = name.match(/\.(exe|msi|dmg|AppImage|pkg|tar\.gz|apk)$/)
     return m ? m[1] : ''
   }
 
@@ -277,7 +277,7 @@ const fallbackPlat = { name: 'Windows', arch: 'x64', min: platforms[0]?.minVersi
       typeLabels: ['AppImage', 'DEB', 'RPM'],
       archTypeLabels: { LoongArch64: ['DEB', 'RPM'] },
     },
-    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['TAR.GZ'] },
+    freebsd: { archLabels: ['x64', 'ARM64'], typeLabels: ['PKG'] },
     android: { archLabels: ['ARM64 (arm64-v8a)', 'ARM32 (armeabi-v7a)', 'x86_64'], typeLabels: ['APK'] },
   }
 

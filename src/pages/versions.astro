@@ -8,7 +8,7 @@ const lang = langFromPath(Astro.url.pathname)
 
 function archLabel(name: string): string {
   if (/loong64|loongarch/i.test(name)) return 'LoongArch64'
-  if (/armeabi-v7a|armv7|arm32/i.test(name)) return 'ARM32'
+  if (/armeabi-v7a|armv7|arm32|[-_]arm[-_.]/i.test(name)) return 'ARM32'
   if (/aarch64|arm64/i.test(name)) return 'ARM64'
   if (/x64|x86_64|amd64/i.test(name)) return 'x64'
   return ''
@@ -17,6 +17,7 @@ function archLabel(name: string): string {
 function extLabel(name: string): string {
   if (name.endsWith('.exe')) return 'EXE'
   if (name.endsWith('.dmg')) return 'DMG'
+  if (name.endsWith('.pkg')) return 'PKG'
   if (name.endsWith('.tar.gz')) return 'TAR.GZ'
   if (name.endsWith('.AppImage')) return 'AppImage'
   if (name.endsWith('.deb')) return 'DEB'
