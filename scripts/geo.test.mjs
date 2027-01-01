@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { getFaqs } from '../src/data/faq.ts'
+import lastFetch from '../src/data/last-fetch.json' with { type: 'json' }
+import { getFaqs, getHomeFaqs } from '../src/data/faq.ts'
 import { stable } from '../src/data/downloads.ts'
 import { buildLlms } from '../src/lib/llms.ts'
 import {
@@ -82,9 +83,32 @@ test('llms.txt is bilingual, data-backed and points at the other language', () =
   assert.ok(enFull.includes('## Features') && enFull.includes('## FAQ') && enFull.includes('## Release history'))
 })
 
+test('homepage FAQ subset is bilingual and backs the FAQPage schema', () => {
+  for (const lang of ['zh', 'en']) {
+    const faqs = getHomeFaqs(lang)
+    assert.equal(faqs.length, 5)
+    assert.equal(faqs[0].question, getFaqs(lang)[0].question)
+    assert.equal(faqPageJsonLd(lang, faqs).mainEntity.length, 5)
+  }
+  assert.notEqual(getHomeFaqs('zh')[0].question, getHomeFaqs('en')[0].question)
+})
+
+test('structured data carries dateModified and ai.txt declares AI rules', () => {
+  const updated = lastFetch.updatedAt
+  assert.equal(websiteJsonLd('https://www.qomicex.top/').dateModified, updated)
+  assert.equal(softwareApplicationJsonLd('zh', 'https://www.qomicex.top/', '1.0.0', 'x').dateModified, updated)
+  assert.equal(faqPageJsonLd('zh', getHomeFaqs('zh')).dateModified, updated)
+  for (const file of ['public/ai.txt', 'public/.well-known/ai.txt']) {
+    const txt = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+    assert.match(txt, /Allow: \//)
+    assert.match(txt, /Disallow: \/api\//)
+    assert.ok(txt.includes('/llms.txt'))
+  }
+})
+
 test('robots.txt allows AI crawlers explicitly and keeps default rules', () => {
   const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
-  assert.match(robots, /User-agent: \*\nAllow: \/\nDisallow: \/api\//)
+  assert.match(robots, /User-agent: \*\r?\nAllow: \/\r?\nDisallow: \/api\//)
   for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot']) {
     assert.ok(robots.includes(`User-agent: ${bot}`), bot)
   }

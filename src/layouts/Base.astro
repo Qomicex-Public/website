@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
 import releases from '../data/releases.json';
+import lastFetch from '../data/last-fetch.json';
 import { t, langFromPath } from '../i18n';
 import { softwareApplicationJsonLd, websiteJsonLd, organizationJsonLd, breadcrumbJsonLd } from '../lib/structured-data';
 
@@ -74,6 +75,7 @@ const structuredData: object[] = [
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={ogImage} />
+    <meta property="article:modified_time" content={lastFetch.updatedAt} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_CN'} />
     {lang === 'zh' && <meta property="og:locale:alternate" content="en_US" />}
 

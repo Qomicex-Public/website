@@ -2,6 +2,9 @@
 import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import { t, langFromPath } from '../../i18n';
+import { getHomeFaqs } from '../../data/faq';
+import { faqPageJsonLd } from '../../lib/structured-data';
+import FaqItem from '../faq/FaqItem';
 import { partnerLogos } from '../../assets/partners';
 import Landscape from '../../assets/brand/night.svg';
 import { platforms } from '../../data/platforms';
@@ -15,8 +18,9 @@ const lang = langFromPath(Astro.url.pathname)
 const en = lang === 'en'
 const base = en ? '/en' : ''
 const latest = stable ?? pre
+const homeFaqs = getHomeFaqs(lang)
 ---
-<Base>
+<Base jsonLd={[faqPageJsonLd(lang, homeFaqs)]}>
   <section class="hero">
     <div class="scene" aria-hidden="true">
       <Landscape focusable="false" />
@@ -71,6 +75,18 @@ const latest = stable ?? pre
           <img src={img.src} width="28" height="28" alt="" loading="lazy" decoding="async" />{name}
         </span>
       ))}
+    </div>
+  </section>
+  <section data-reveal class="site-width max-w-3xl py-16" aria-labelledby="home-faq-title">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="home-faq-title" class="text-xl font-semibold tracking-tight">{en ? 'Frequently asked questions' : '常见问题'}</h2>
+        <p class="mt-2 text-sm text-muted-foreground">{en ? 'Quick answers about game versions, mod loaders, mod sources, multiplayer and licensing.' : '关于游戏版本、模组加载器、资源中心、多人联机与开源的常见问题。'}</p>
+      </div>
+      <a href={`${base}/faq/`} class="text-sm text-primary hover:underline">{en ? 'All FAQ' : '全部常见问题'} →</a>
+    </div>
+    <div class="mt-6 space-y-2">
+      {homeFaqs.map(faq => <FaqItem question={faq.question} answer={faq.answer} />)}
     </div>
   </section>
   <DownloadDialog lang={lang} />

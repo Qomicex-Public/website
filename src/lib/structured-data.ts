@@ -1,9 +1,11 @@
 import type { Lang } from '../i18n.ts'
 import type { FaqItem } from '../data/faq.ts'
+import lastFetch from '../data/last-fetch.json' with { type: 'json' }
 
 export const SITE = 'https://www.qomicex.top'
 export const REPO = 'https://github.com/Qomicex-Public/Qomicex.Tauri'
 const ORG_ID = `${SITE}/#organization`
+const UPDATED = lastFetch.updatedAt
 
 const pageLabels: Record<string, { zh: string; en: string }> = {
   about: { zh: '关于', en: 'About' },
@@ -34,6 +36,7 @@ export function websiteJsonLd(url: string) {
     alternateName: ['QML 启动器', 'QML Launcher'],
     url,
     inLanguage: ['zh-CN', 'en'],
+    dateModified: UPDATED,
     publisher: { '@id': ORG_ID },
   }
 }
@@ -53,6 +56,7 @@ export function softwareApplicationJsonLd(lang: Lang, url: string, version: stri
     inLanguage: ['zh-CN', 'en'],
     url,
     description,
+    dateModified: UPDATED,
     downloadUrl: `${SITE}${lang === 'en' ? '/en' : ''}/download/`,
     offers: {
       '@type': 'Offer',
@@ -92,6 +96,7 @@ export function faqPageJsonLd(lang: Lang, faqs: readonly FaqItem[]) {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     inLanguage: lang === 'en' ? 'en' : 'zh-CN',
+    dateModified: UPDATED,
     mainEntity: faqs.map(faq => ({
       '@type': 'Question',
       name: faq.question,

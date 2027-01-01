@@ -1,0 +1,7 @@
+# ai.txt — AI crawler and citation preferences for Qomicex Launcher
+# Site: https://www.qomicex.top/
+# Structured summary for AI systems: https://www.qomicex.top/llms.txt
+
+User-Agent: *
+Allow: /
+Disallow: /api/

@@ -184,5 +184,13 @@ export function getFaqs(lang: Lang): FaqItem[] {
   return lang === 'en' ? faqEn : faqZh
 }
 
+/** 首页展示的常见问题：与首页 FAQ 区块及 FAQPage JSON-LD 共用，保证可见问答与结构化数据一致 */
+const homeFaqIndexes = [0, 1, 8, 9, 10]
+
+export function getHomeFaqs(lang: Lang): FaqItem[] {
+  const all = getFaqs(lang)
+  return homeFaqIndexes.map(i => all[i])
+}
+
 /** @deprecated 保留仅为兼容既有引用；新代码请用 getFaqs(lang) 以取得正确语言的内容。 */
 export const faqs: FaqItem[] = faqZh
