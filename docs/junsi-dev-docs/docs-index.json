@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2027-01-01 23:20",
+  "updated": "2027-01-01 23:23",
   "paths": [],
   "docs": [
     {
@@ -170,6 +170,20 @@
       "tags": [
         "1-决策记录"
       ]
+    },
+    {
+      "path": "docs/junsi-dev-docs/1-决策记录/ADR-013-FAQ-调整为面向用户的问题结构-功能-平台-版本-联机-收费为主-答案保留技术细节.md",
+      "id": null,
+      "external": false,
+      "title": "ADR-013：FAQ 调整为面向用户的问题结构：功能/平台/版本/联机/收费为主，答案保留技术细节",
+      "original_path": null,
+      "explicit_tags": [],
+      "zh": null,
+      "i18n": null,
+      "schema": null,
+      "tags": [
+        "1-决策记录"
+      ]
     }
   ],
   "tags": {
@@ -185,7 +199,8 @@
       "docs/junsi-dev-docs/1-决策记录/ADR-009-Bing评级违规整改-内容质量优先与淡化离线模式.md",
       "docs/junsi-dev-docs/1-决策记录/ADR-010-GEO-优化-构建期生成-llms-txt-FAQPage-WebSite-Organization-BreadcrumbList-ItemList-JSON-LD-robots-显式放行-AI-爬虫.md",
       "docs/junsi-dev-docs/1-决策记录/ADR-011-GEO-第二轮-ai-txt-与-dateModified-补全-首页-FAQ-区块与-FAQPage-schema.md",
-      "docs/junsi-dev-docs/1-决策记录/ADR-012-FAQ-重写为技术向-20-题-6-分类-首页展示-Java-加载器-日志-联机-内存-5-题.md"
+      "docs/junsi-dev-docs/1-决策记录/ADR-012-FAQ-重写为技术向-20-题-6-分类-首页展示-Java-加载器-日志-联机-内存-5-题.md",
+      "docs/junsi-dev-docs/1-决策记录/ADR-013-FAQ-调整为面向用户的问题结构-功能-平台-版本-联机-收费为主-答案保留技术细节.md"
     ]
   }
 }
