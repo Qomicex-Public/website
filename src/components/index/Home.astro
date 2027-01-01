@@ -1,0 +1,214 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import { t, langFromPath } from '../../i18n';
+import { partnerLogos } from '../../assets/partners';
+import Landscape from '../../assets/brand/night.svg';
+import { platforms } from '../../data/platforms';
+import { platformIcon, stable, pre } from '../../data/downloads';
+import DownloadDialog from '../download/DownloadDialog.astro';
+import CtaButton from './CtaButton';
+import StatBadge from './StatBadge';
+import Showcase from './Showcase.astro';
+
+const lang = langFromPath(Astro.url.pathname)
+const en = lang === 'en'
+const base = en ? '/en' : ''
+const latest = stable ?? pre
+---
+<Base>
+  <section class="hero">
+    <div class="scene" aria-hidden="true">
+      <Landscape focusable="false" />
+      <canvas id="fireworks" hidden></canvas>
+    </div>
+    <div class="site-width relative text-center">
+      <div class="hero-badges flex flex-wrap items-center justify-center gap-2">
+        <div id="anniversary" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <path fill="#ffb657" d="M8 0h1v1h1v3H7V2h1z" />
+            <path fill="#ff867e" d="M8 5h1v3H8z" />
+            <path fill="#d68b50" d="M1 9h14v6H1z" />
+            <path fill="#fff4d1" d="M1 8h14v3h-2v-1h-3v2H8v-2H5v1H3v-1H1zM1 13h14v1H1z" />
+            <path fill="#fc7c6c" d="M3 7h2v2H3zm8 0h2v2h-2z" />
+          </svg>
+          {en ? '1st anniversary' : '一周年'}
+          <span>{en ? 'Happy New Year' : '元旦快乐'}</span>
+        </div>
+        {latest && <StatBadge href={`${base}/versions/`} text={en ? `v${latest.version} is out` : `v${latest.version} 已发布`} />}
+      </div>
+      <h1>Qomicex Launcher<span class="sr-only">{en ? ' | QML Launcher — A Modern Minecraft Launcher' : ' | QML 启动器 — 现代化的 Minecraft 启动器'}</span></h1>
+      <p class="tagline">{t('hero.desc', lang)}</p>
+      <div class="actions">
+        {latest && <CtaButton id="dl-btn" kind="hero" label={t(stable ? 'dl.stable' : 'dl.pre', lang)} />}
+        {stable && pre && <CtaButton id="dl-pre-btn" kind="pre" label={t('dl.pre', lang)} />}
+        {!latest && <a class="text-primary underline" href="https://github.com/Qomicex-Public/Qomicex.Tauri/releases">GitHub Releases</a>}
+      </div>
+      <noscript><a href={latest?.htmlUrl} class="underline">GitHub Releases</a></noscript>
+      <a class="platforms" href={`${base}/download/`} aria-label={en ? 'Downloads and system requirements' : '各平台下载与系统要求'}>
+        {platforms.map(({os, status}) => (
+          <span title={status === '实验性' ? `${os} (${en ? 'Experimental' : '实验性'})` : os}>
+            <Icon name={platformIcon(os)} class="size-4" />
+            <span class="hidden sm:inline">{os}</span>
+          </span>
+        ))}
+      </a>
+    </div>
+    <a href="#showcase" class="explore">
+      {en ? 'Explore the launcher' : '探索启动器'}
+      <Icon name="lucide:chevrons-down" class="size-5" />
+    </a>
+  </section>
+
+  <Showcase lang={lang} />
+
+  <section data-reveal class="site-width py-16 text-center sm:py-24">
+    <h2 class="text-xl font-semibold tracking-tight">{t('partners.title', lang)}</h2>
+    <p class="mt-2 text-sm text-muted-foreground">{t('partners.desc', lang)}</p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+      {partnerLogos.map(({img, name}) => (
+        <span class="inline-flex items-center gap-2.5 font-semibold text-slate-200">
+          <img src={img.src} width="28" height="28" alt="" loading="lazy" decoding="async" />{name}
+        </span>
+      ))}
+    </div>
+  </section>
+  <DownloadDialog lang={lang} />
+</Base>
+
+<script>
+  import { celebrate, isFirstAnniversary } from '../../lib/anniversary'
+  const scene = document.querySelector<HTMLElement>('.scene')!
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  if (isFirstAnniversary()) celebrate(motion)
+  let frame = 0
+  function updateScene() {
+    frame = 0
+    const progress = motion.matches ? Math.min(1, Math.max(0, scrollY / scene.offsetHeight)) : 0
+    scene.style.setProperty('--drift', `${progress * 24}%`)
+  }
+  function scheduleScene() {
+    if (!frame && motion.matches) frame = requestAnimationFrame(updateScene)
+  }
+  updateScene()
+  motion.addEventListener('change', updateScene)
+  window.addEventListener('scroll', scheduleScene, { passive: true })
+  window.addEventListener('resize', scheduleScene)
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(40rem, min(80svh, 55vw), 55rem);
+    padding-block: clamp(3.8rem, 5.5vw, 6rem) 9rem;
+  }
+  .explore {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    translate: -50%;
+    display: grid;
+    justify-items: center;
+    gap: .35rem;
+    padding: .5rem;
+    font-size: .875rem;
+    color: #def3f3;
+    text-shadow: 0 1px 4px #07131f;
+  }
+  .explore:hover { color: hsl(var(--primary)); }
+  .scene {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #anniversary:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .375rem .8rem;
+    border-radius: 999px;
+    border: 1px solid #ffcf7359;
+    background: #ffcf7312;
+    color: #ffdc94;
+    font-size: .8125rem;
+    font-weight: 600;
+  }
+  #anniversary span { font-weight: 400; border-left: 1px solid #ffcf7359; padding-left: .5rem; }
+  #fireworks { position: absolute; bottom: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .scene :global(.night-sky) { transform: translateY(var(--drift, 0%)); }
+  .scene :global(.night-lake) { transform: translateY(calc(var(--drift, 0%) * .3)); }
+  .scene :global(svg) {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max(100%, min(70rem, 130%));
+    max-width: none;
+    height: 100%;
+  }
+  h1 {
+    margin: 1.4rem auto 1.1rem;
+    font-size: clamp(3.5rem, 6.1vw, 6.3rem);
+    letter-spacing: -.061em;
+    line-height: 1.05;
+    font-weight: 750;
+    color: #f7fffd;
+    text-shadow: 0 4px 30px #041a2e55;
+  }
+  .tagline {
+    margin-inline: auto;
+    max-width: 40rem;
+    font-size: clamp(1rem, 1.25vw, 1.2rem);
+    line-height: 1.7;
+    color: #dae7f4;
+    text-wrap: balance;
+  }
+  :lang(en).tagline { max-width: 33rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .85rem; justify-content: center; margin-top: 1.95rem; }
+  .platforms {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    padding-block: .5rem;
+    font-size: .8rem;
+    font-weight: 500;
+    color: #e1eefa;
+    text-shadow: 0 1px 5px #0b1b2e;
+  }
+  .platforms > span { display: flex; align-items: center; gap: .4rem; }
+  .platforms:hover { color: white; }
+  @media (min-width: 1800px) {
+    .scene { background: #0b111d; }
+    .scene :global(svg) { width: 125rem; mask-image: linear-gradient(90deg, transparent, black 10% 90%, transparent); }
+  }
+  @media (max-width: 767px) {
+    .hero { min-height: 38rem; padding-top: 3rem; }
+    .scene { background: linear-gradient(#0b111d, #10243f 55%, #0b1019); }
+    .scene :global(svg) { bottom: 0; width: 100%; height: 82%; mask-image: linear-gradient(transparent, black 40%); }
+    .tagline { width: min(90%, 26rem); font-size: 1rem; }
+    .actions { margin-top: 1.5rem; }
+    .platforms { margin-top: .8rem; }
+  }
+  @media (max-width: 639px) {
+    .hero { --horizon: clamp(15rem, 54vw, 19rem); min-height: 0; padding-block: 2.75rem var(--horizon); }
+    #fireworks { height: var(--horizon); }
+    #anniversary:not([hidden]) { flex-wrap: wrap; padding-inline: .6rem; row-gap: .2rem; }
+    #anniversary span { border-left: 0; padding-left: 0; }
+    h1 { font-size: clamp(2.9rem, 14vw, 4rem); line-height: 1.01; max-width: 8em; }
+    .scene :global(svg) { height: clamp(21rem, 80vw, 28rem); width: 160%; left: 36%; mask-image: linear-gradient(transparent, black 28%); }
+    .actions { gap: .625rem; }
+    .actions :global(button) { padding-inline: .9rem; font-size: 14px; gap: .4rem; }
+    .platforms { gap: 1.55rem; }
+    .platforms :global(svg) { width: 1.125rem; height: 1.125rem; }
+  }
+  @media (max-width: 369px) {
+    #anniversary:not([hidden]), .hero-badges :global(a) { gap: .3rem; padding-inline: .5rem; font-size: .75rem; }
+    .hero-badges :global(a svg) { display: none; }
+  }
+  @media (max-width: 410px) {
+    :lang(en).actions :global(button) { font-size: .8125rem; padding-inline: .625rem; }
+  }
+</style>

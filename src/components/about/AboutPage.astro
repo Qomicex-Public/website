@@ -1,0 +1,74 @@
+---
+import { getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import brandLogo from '../../assets/brand/logo.png';
+import contributors from '../../data/contributors.json';
+import { friends } from '../../data/friends';
+import { t, langFromPath } from '../../i18n';
+import AppInfoCard from './AppInfoCard';
+import ContributorCard from './ContributorCard';
+import FriendsCard from './FriendsCard';
+
+const logo = await getImage({ src: brandLogo, width: 168, format: 'webp', quality: 88 })
+const lang = langFromPath(Astro.url.pathname)
+const en = lang === 'en'
+const base = en ? '/en' : ''
+const repo = 'https://github.com/Qomicex-Public/Qomicex.Tauri'
+---
+<Base page="about">
+  <section class="site-width max-w-[52rem]">
+    <AppInfoCard
+      logoSrc={logo.src}
+      since={en ? 'Since January 1, 2026' : '诞生于 2026 年 1 月 1 日'}
+      description={en
+        ? 'QML is a free, open-source Minecraft launcher. Keep mods and saves separate for each instance, install resource packs, preview worlds and invite friends with a room code. Plugins let you extend the launcher.'
+        : 'QML 是一款免费开源的 Minecraft 启动器。你可以为每个实例单独管理模组和存档，安装资源包，预览地图，用房间码邀请好友联机，还能通过插件扩展启动器。'}
+    />
+    <div class="links mb-10 mt-5">
+      <a href={`${base}/download/`}><Icon name="lucide:download" class="size-4" />{en ? 'Downloads and requirements' : '下载与系统要求'}</a>
+      <a href={`${base}/versions/`}>{t('nav.versions', lang)}</a>
+      <a href={`${base}/changelog/`}>{en ? 'Changelog' : '更新日志'}</a>
+    </div>
+
+    <section class="border-t py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="text-xl font-semibold">{en ? 'Contributors' : '贡献者'}</h2>
+        <a href={repo} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm hover:text-primary">
+          <Icon name="fa6-brands:github" class="size-5" />{en ? 'Source on GitHub' : '在 GitHub 查看源码'}
+        </a>
+      </div>
+      {contributors.length ? (
+        <div class="my-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {contributors.map(c => (
+            <ContributorCard
+              avatarUrl={c.avatar_url} login={c.login} htmlUrl={c.html_url}
+              contributionLabel={en ? `${c.contributions} ${c.contributions === 1 ? 'commit' : 'commits'}` : `${c.contributions} 次提交`}
+            />
+          ))}
+        </div>
+      ) : <p class="my-5 text-sm text-muted-foreground">{en ? 'No contributor data available.' : '暂无贡献者信息。'}</p>}
+      <div class="links">
+        <a href={`${repo}/issues`}>{en ? 'Report an issue' : '反馈问题'}</a>
+        <a href={`${repo}/pulls`}>{en ? 'Contribute code or docs' : '贡献代码或文档'}</a>
+        <a href={`${base}/faq/`}>{en ? 'FAQ' : '常见问题'}</a>
+        <a href="https://docs.qomicex.top">{en ? 'Documentation' : '在线文档'}</a>
+      </div>
+    </section>
+
+    <FriendsCard title={t('about.friends', lang)} items={friends.map(f => ({ name: f.name, url: f.url, desc: f.desc[lang] }))} />
+
+    <section class="space-y-2 border-t pt-7 text-sm text-muted-foreground">
+      <h2 class="font-semibold text-foreground">{en ? 'Licensing and disclaimer' : '版权与免责声明'}</h2>
+      <p>{en
+        ? 'QML is independent and is not affiliated with, sponsored by or endorsed by Mojang, Microsoft or NetEase. Minecraft is a trademark of Mojang AB. QML does not redistribute the game. Please purchase it through official channels.'
+        : 'QML 是独立的第三方工具，与 Mojang、Microsoft 或网易无隶属、赞助或授权关系。Minecraft 是 Mojang AB 的商标。QML 不分发游戏本体，请通过官方渠道购买正版游戏。'}</p>
+    </section>
+  </section>
+</Base>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; font-size: .875rem; }
+  .links a { display: inline-flex; align-items: center; gap: .45rem; color: hsl(var(--primary)); }
+  .links a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+</style>

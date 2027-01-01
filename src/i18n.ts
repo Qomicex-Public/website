@@ -30,7 +30,7 @@ const zh = {
   'nav.versions': '版本历史',
   'nav.afdian': '爱发电',
 
-  'hero.desc': '一个现代化的 Minecraft 启动器，拥有',
+  'hero.desc': '以纯粹优雅，重新发现 Minecraft——为创作者与玩家打造的现代、快速、开源启动器。',
 
   'dl.stable': '下载正式版',
   'dl.download': '下载',
@@ -120,7 +120,7 @@ const en: Record<string, string> = {
   'nav.versions': 'Version History',
   'nav.afdian': 'Donate',
 
-  'hero.desc': 'A modern Minecraft launcher with',
+  'hero.desc': 'Rediscover Minecraft with pure elegance — A modern, fast, and open launcher for creators and players.',
 
   'dl.stable': 'Download Stable',
   'dl.download': 'Download',
@@ -183,12 +183,12 @@ export function t(key: string, lang: Lang, params?: Record<string, string | numb
 const featureDataZh = [
   {
     title: '极简主界面',
-    desc: '清晰直观的布局，让一切操作都触手可及。',
-    tags: ['多实例隔离', '高速下载', '一键配置'],
+    desc: '打开启动器，选中上次游玩的实例就能继续。想试试另一种玩法？给它建个新实例。',
+    tags: ['实例选择', '账户切换', '快速启动'],
   },
   {
     title: '多实例管理',
-    desc: '同时管理多个游戏实例，版本隔离、模组配置互不干扰。',
+    desc: '为这次冒险单独选择游戏版本和加载器。每个实例都有自己的模组和存档，不会改动原来的世界。',
     tags: ['版本独立', '模组隔离', '快速切换'],
   },
   {
@@ -203,7 +203,7 @@ const featureDataZh = [
   },
   {
     title: '资源中心',
-    desc: '一站式获取模组、整合包、资源包，支持 CurseForge 和 Modrinth。',
+    desc: '从 Modrinth 和 CurseForge 挑选模组或整合包。安装模组时，启动器会自动补齐前置依赖。',
     tags: ['模组', '整合包', '资源包', '插件'],
   },
   {
@@ -228,7 +228,7 @@ const featureDataZh = [
   },
   {
     title: '地图预览',
-    desc: '俯视渲染整个存档的已探索区块，可调高度切片查看洞穴，并标记路径点与上次位置。',
+    desc: '不用进游戏，就能俯瞰走过的区块。切换高度查看地下洞穴，在下次会合的地方标个路径点。',
     tags: ['俯视地图', '高度切片', '路径点'],
   },
   {
@@ -243,7 +243,7 @@ const featureDataZh = [
   },
   {
     title: '多人联机',
-    desc: '支持局域网联机，一键 NAT 穿透，与好友畅快开黑。',
+    desc: '在同一网络下直接通过局域网联机。好友不在身边？用一键 NAT 穿透，约好在刚才的标记处见。',
     tags: ['局域网联机', 'NAT 穿透'],
   },
 ]
@@ -251,12 +251,12 @@ const featureDataZh = [
 const featureDataEn = [
   {
     title: 'Minimalist Home',
-    desc: 'A clean and intuitive layout that puts everything at your fingertips.',
-    tags: ['Instance Isolation', 'Fast Download', 'One-Click Setup'],
+    desc: 'Choose your last instance to get back into the game. Want to try something different? Create a new one.',
+    tags: ['Instances', 'Accounts', 'Quick launch'],
   },
   {
     title: 'Multi-Instance',
-    desc: 'Manage multiple game instances simultaneously with version isolation and independent mod configs.',
+    desc: 'Pick a game version and a loader. Each instance keeps its own mods and saves, so your original world stays just as you left it.',
     tags: ['Version Isolation', 'Mod Isolation', 'Quick Switch'],
   },
   {
@@ -271,7 +271,7 @@ const featureDataEn = [
   },
   {
     title: 'Resource Center',
-    desc: 'One-stop shop for mods, modpacks, and resource packs, powered by CurseForge and Modrinth.',
+    desc: 'Browse mods and modpacks from Modrinth and CurseForge. When you install a mod, the launcher adds its dependencies too.',
     tags: ['Mods', 'Modpacks', 'Resource Packs', 'Plugins'],
   },
   {
@@ -296,7 +296,7 @@ const featureDataEn = [
   },
   {
     title: 'World Preview',
-    desc: 'Render every explored chunk from above, slice through the height range to reveal caves, and mark waypoints and your last position.',
+    desc: 'Survey explored chunks before launching the game. Slice down to the caves and mark a waypoint where you can meet up.',
     tags: ['Top-down Map', 'Height Slice', 'Waypoints'],
   },
   {
@@ -311,15 +311,10 @@ const featureDataEn = [
   },
   {
     title: 'Multiplayer',
-    desc: 'LAN multiplayer with one-click NAT traversal for seamless play with friends.',
+    desc: 'Play together on your local network or use one-click NAT traversal to connect from afar. Meet at the waypoint you just marked.',
     tags: ['LAN', 'NAT Traversal'],
   },
 ]
-
-export const carouselWords: Record<Lang, string[]> = {
-  zh: ['多实例管理', '快捷的模组安装', '账户管理', '多人联机', '个性化主题设置'],
-  en: ['Multi-instance', 'Quick Mod Install', 'Account Management', 'Multiplayer', 'Custom Themes'],
-}
 
 /** 功能截图在 src/assets 中的键，与 getFeatures() 返回顺序一一对应 */
 export type FeatureImageKey =
@@ -342,7 +337,6 @@ export interface FeatureData {
   title: string
   desc: string
   tags: string[]
-  reversed: boolean
 }
 
 // 图片资源本身在 src/assets/screenshots.ts 里 import（二进制资源需要被 Vite
@@ -370,11 +364,10 @@ export function getFeatures(lang: Lang): FeatureData[] {
     title: d.title,
     desc: d.desc,
     tags: d.tags,
-    reversed: i % 2 === 1,
   }))
 }
 
 
 export function langFromPath(pathname: string): Lang {
-  return pathname.startsWith('/en/') ? 'en' : 'zh'
+  return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'zh'
 }

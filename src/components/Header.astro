@@ -1,68 +1,66 @@
 ---
 import { getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
 import { t, type Lang } from '../i18n';
 import HeaderUI from './Header.tsx';
 import brandLogo from '../assets/brand/logo.png';
 
 const lang = Astro.props.lang as Lang
+const base = lang === 'en' ? '/en' : ''
 const links = [
-  { href: lang === 'en' ? '/en/' : '/', label: t('nav.home', lang) },
-  { href: lang === 'en' ? '/en/download/' : '/download', label: t('nav.download', lang) },
+  { href: `${base}/`, label: t('nav.home', lang) },
+  { href: `${base}/download/`, label: t('nav.download', lang) },
+  { href: `${base}/versions/`, label: t('nav.versions', lang) },
   { href: 'https://docs.qomicex.top', label: t('nav.docs', lang), external: true },
-  { href: lang === 'en' ? '/en/versions/' : '/versions', label: t('nav.versions', lang) },
-  { href: lang === 'en' ? '/en/about/' : '/about', label: t('nav.about', lang) },
+  { href: `${base}/about/`, label: t('nav.about', lang) },
   { href: 'https://afdian.com/a/QomicexLauncher', label: t('nav.afdian', lang), external: true },
-];
-const otherLang: Lang = lang === 'en' ? 'zh' : 'en'
+]
+const otherLang = lang === 'en' ? 'zh' : 'en'
 const switchUrl = otherLang === 'en' ? '/en' + Astro.url.pathname : Astro.url.pathname.replace(/^\/en/, '') || '/'
-
-// 页头 logo 显示高度仅 24px（按 614:748 比例约 20px 宽）。原先是 588KB 的
-// public/logo.svg（内嵌 5 张位图的「假 SVG」），每个页面都要为此付 588KB，
-// 且 public/ 只能拿到 max-age=0 必须逐次回源校验。这里按实际显示尺寸生成
-// 带哈希的位图：24/48/72 三档覆盖 1x~3x DPR，体积 1~4KB，落到 /_astro/ 享 immutable。
-const logoSrc = await getImage({ src: brandLogo, width: 24, format: 'webp', quality: 90 })
-const logo2x = await getImage({ src: brandLogo, width: 48, format: 'webp', quality: 90 })
-const logo3x = await getImage({ src: brandLogo, width: 72, format: 'webp', quality: 90 })
+const logo = await getImage({ src: brandLogo, width: 28, densities: [1, 2, 3], format: 'webp', quality: 90 })
 ---
 
 <HeaderUI
-  homeHref={lang === 'en' ? '/en/' : '/'}
+  homeHref={`${base}/`}
   brand="Qomicex Launcher"
   links={links}
   currentPath={Astro.url.pathname}
   switchHref={switchUrl}
-  switchLabel={otherLang === 'en' ? 'EN' : '中'}
+  switchLabel={otherLang === 'en' ? 'EN' : '中文'}
   switchLang={otherLang}
-  logoSrc={logoSrc.src}
-  logoSrcSet={`${logoSrc.src} 1x, ${logo2x.src} 2x, ${logo3x.src} 3x`}
-  logoWidth={logoSrc.attributes.width}
-  logoHeight={logoSrc.attributes.height}
-/>
+  logoSrc={logo.src}
+  logoSrcSet={logo.srcSet.attribute}
+  logoWidth={logo.attributes.width}
+  logoHeight={logo.attributes.height}
+>
+  <a href="https://github.com/Qomicex-Public/Qomicex.Tauri" target="_blank" rel="noopener" aria-label="GitHub" class="grid size-10 place-items-center hover:text-white">
+    <Icon name="fa6-brands:github" class="size-5" />
+  </a>
+</HeaderUI>
 <script>
-  // 语言切换：记录「用户显式选择」，供 Base.astro 的自动语言重定向读取。
-  // 不记录的话，系统语言为英文的用户点「中」→ 进入 / → 首页 <head> 的
-  // 重定向脚本又把他弹回 /en/，形成无法切到中文的死循环。
-  // 用 localStorage（同一浏览器长期有效）；异常（隐私模式禁用存储）静默忽略，
-  // 退化为「仅本次点击不生效」而非报错。
-  document.addEventListener('click', (e) => {
-    const el = e.target instanceof Element ? e.target.closest('[data-lang-switch]') : null
-    if (!el) return
-    try {
-      localStorage.setItem('qml-lang', el.getAttribute('data-lang-switch') || '')
-    } catch {}
+  const langLink = document.querySelector<HTMLAnchorElement>('[data-lang-switch]')
+  langLink?.addEventListener('click', () => {
+    try { localStorage.setItem('qml-lang', langLink.dataset.langSwitch!) } catch {}
   })
 
-  const menuBtn = document.getElementById('menu-btn')
-  const navMenu = document.getElementById('nav-menu')
-  if (menuBtn && navMenu) {
-    menuBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('hidden')
-    })
-    // close on outside click
-    document.addEventListener('click', e => {
-      if (!navMenu.contains(e.target) && !menuBtn.contains(e.target) && !navMenu.classList.contains('hidden')) {
-        navMenu.classList.add('hidden')
-      }
-    })
+  const menuBtn = document.getElementById('menu-btn')!
+  const navMenu = document.getElementById('nav-menu')!
+  function setMenu(open: boolean) {
+    navMenu.classList.toggle('hidden', !open)
+    menuBtn.setAttribute('aria-expanded', String(open))
   }
+  menuBtn.addEventListener('click', e => {
+    const open = navMenu.classList.contains('hidden')
+    setMenu(open)
+    if (open && e.detail === 0) navMenu.querySelector('a')?.focus()
+  })
+  document.addEventListener('click', e => {
+    if (!navMenu.classList.contains('hidden') && e.target instanceof Node && !menuBtn.contains(e.target)) setMenu(false)
+  })
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+      setMenu(false)
+      menuBtn.focus()
+    }
+  })
 </script>

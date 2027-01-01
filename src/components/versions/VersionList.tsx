@@ -4,6 +4,8 @@
 // Node 端 renderToString 时会抛 ReferenceError: document is not defined（已实证）。
 import '../../lib/ssr-dom-shim';
 import { Badge, Button, Card } from '@qomicex/plugin-ui';
+import type { ChangeEntry } from '../../data/changes';
+import ChangeIcon from '../ChangeIcon';
 
 /**
  * 版本历史列表岛（卡片流）。
@@ -68,7 +70,7 @@ export interface VersionReleaseRow {
   /** 变更小节标题文案（t('versions.changes', lang)） */
   changesLabel: string;
   /** 变更条目 */
-  changes: string[];
+  changes: ChangeEntry[];
   /** 该版本对外提供的下载项（仅用于合成摘要文案，不再逐条渲染链接） */
   downloads: VersionDownloadGroup[];
   /** 下载摘要文案，如 "Windows、macOS、Linux 共 12 个安装包" */
@@ -97,7 +99,7 @@ export default function VersionList({ releases }: VersionListProps) {
   return (
     <div className="space-y-6">
       {releases.map((r) => (
-        <Card key={`${r.version}-${r.date}`} className="p-5 shadow-none">
+        <Card key={`${r.version}-${r.date}`} data-release="" className="p-5 shadow-none sm:p-7">
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="text-lg font-semibold">v{r.version}</h2>
             <span className="text-xs text-muted-foreground">{r.date}</span>
@@ -128,8 +130,8 @@ export default function VersionList({ releases }: VersionListProps) {
               <ul className="mb-4 space-y-1 text-sm text-muted-foreground">
                 {r.changes.map((c, i) => (
                   <li key={i} className="flex gap-2">
-                    <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40" />
-                    {c}
+                    <ChangeIcon kind={c.kind} />
+                    {c.text}
                   </li>
                 ))}
               </ul>

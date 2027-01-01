@@ -6,8 +6,9 @@ import Analytics from '@vercel/analytics/astro';
 import releases from '../data/releases.json';
 import { t, langFromPath } from '../i18n';
 
-const lang = langFromPath(Astro.url.pathname)
-const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/en/'
+const pathname = Astro.url.pathname.replace(/\/$/, '') + '/'
+const lang = langFromPath(pathname)
+const isHome = pathname === '/' || pathname === '/en/'
 const noindex: boolean = Astro.props.noindex ?? false
 // page 键（about/download/versions/changelog/faq/legal）：从 i18n 取该页专属的
 // 完整 SEO 标题与描述。这样 12 个内页各有独立 description，不再共用 site.description
@@ -21,9 +22,9 @@ const fullTitle: string = isHome
   ? t('site.homeTitle', lang)
   : (seoTitle ?? ((Astro.props.title ?? t('site.title', lang)) + t('site.titleSuffix', lang)))
 const desc = Astro.props.desc ?? seoDesc ?? t('site.description', lang)
-const canonical = `https://www.qomicex.top${Astro.url.pathname.replace(/\/$/, '')}/`
-const enUrl = lang === 'en' ? canonical : `https://www.qomicex.top/en${Astro.url.pathname}`
-const zhUrl = lang === 'zh' ? canonical : `https://www.qomicex.top${Astro.url.pathname.replace(/^\/en/, '')}`
+const canonical = `https://www.qomicex.top${pathname}`
+const enUrl = lang === 'en' ? canonical : `https://www.qomicex.top/en${pathname}`
+const zhUrl = lang === 'zh' ? canonical : `https://www.qomicex.top${pathname.replace(/^\/en/, '')}`
 const ogImage = 'https://www.qomicex.top/og-image.webp'
 // JSON-LD 用：最新正式版版本号（无正式版时为 undefined，该字段会被 JSON.stringify 省略）
 const stableVersion = releases.find(r => !r.prerelease)?.version
@@ -34,6 +35,7 @@ const stableVersion = releases.find(r => !r.prerelease)?.version
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1019" />
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -146,7 +148,7 @@ const stableVersion = releases.find(r => !r.prerelease)?.version
   </head>
   <body id="top" class="bg-background text-foreground">
     <Header lang={lang} />
-    <main class="flex-1">
+    <main class:list={['flex-1', { page: !isHome }]}>
       <slot />
     </main>
     <Footer lang={lang} />
@@ -155,6 +157,7 @@ const stableVersion = releases.find(r => !r.prerelease)?.version
         脚本仅按滚动位置切换可见性，不干预滚动本身；无 JS 时保持隐藏不占位。 */}
     <a
       id="to-top"
+      inert
       href="#top"
       aria-label={lang === 'en' ? 'Back to top' : '返回顶部'}
       class="pointer-events-none fixed bottom-6 right-6 z-40 inline-flex size-10 items-center justify-center rounded-lg border border-border bg-background/90 text-muted-foreground opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-200 hover:text-foreground"
@@ -164,29 +167,31 @@ const stableVersion = releases.find(r => !r.prerelease)?.version
       </svg>
     </a>
     <script>
-      const toTop = document.getElementById('to-top')
-      if (toTop) {
-        const sync = () => {
-          const show = window.scrollY > 400
-          toTop.classList.toggle('opacity-0', !show)
-          toTop.classList.toggle('pointer-events-none', !show)
-        }
-        sync()
-        window.addEventListener('scroll', sync, { passive: true })
-        document.addEventListener('astro:page-load', sync)
+      const header = document.querySelector('.site-header')!
+      const toTop = document.getElementById('to-top')!
+      function sync() {
+        header.classList.toggle('scrolled', window.scrollY > 8)
+        const show = window.scrollY > 400
+        toTop.classList.toggle('opacity-0', !show)
+        toTop.classList.toggle('pointer-events-none', !show)
+        toTop.toggleAttribute('inert', !show)
       }
-    </script>
-    <script>
-      const observer = new IntersectionObserver(entries => {
-        for (const e of entries) {
-          if (e.isIntersecting) { e.target.classList.add('animate-visible'); observer.unobserve(e.target) }
-        }
-      }, { threshold: 0.1 })
-      function observeAnimate() {
-        for (const el of document.querySelectorAll('[data-animate]')) observer.observe(el)
+      sync()
+      window.addEventListener('scroll', sync, { passive: true })
+      window.addEventListener('pageshow', sync)
+
+      // 只在进入视口时添加动画，不预先隐藏正文或锚点。
+      if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const reveal = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            if (entry.boundingClientRect.top > 0) entry.target.classList.add('reveal-in')
+            reveal.unobserve(entry.target)
+          }
+        })
+        document.querySelectorAll('[data-reveal], .page :is([data-release], section[id], details), .page > section > :is(section, .bg-card), footer > .site-width')
+          .forEach(el => reveal.observe(el))
       }
-      observeAnimate()
-      document.addEventListener('astro:page-load', observeAnimate)
     </script>
     <script is:inline>
       console.log('%c' + [
@@ -199,51 +204,6 @@ const stableVersion = releases.find(r => !r.prerelease)?.version
         '  ╚════╝╚╝  ╚═════╝  ╚═╝     ╚═╝ ╚═╝  ╚═════╝  ╚═════╝ ╚═╝     ╚═╝ ',
         ' Console - Qomicex Launcher ======================================'
       ].join('\n'), 'color:#4fc3f7;font-family:monospace;')
-    </script>
-    <script is:inline>
-      function initImageViewer() {
-        var imgs = document.querySelectorAll('main img')
-        if (!imgs.length) return
-        var overlay = document.createElement('div')
-        overlay.id = 'img-overlay'
-        overlay.innerHTML = '<img alt="">'
-        overlay.addEventListener('click', function(e) {
-          if (e.target === overlay) hideImg()
-        })
-        document.body.appendChild(overlay)
-        for (var i = 0; i < imgs.length; i++) {
-          imgs[i].style.cursor = 'zoom-in'
-          imgs[i].addEventListener('click', function() {
-            showImg(this.getAttribute('src'))
-          })
-        }
-      }
-      function showImg(src) {
-        var overlay = document.getElementById('img-overlay')
-        if (!overlay) return
-        overlay.querySelector('img').setAttribute('src', src)
-        overlay.style.display = 'flex'
-        document.body.style.overflow = 'hidden'
-      }
-      function hideImg() {
-        var overlay = document.getElementById('img-overlay')
-        if (!overlay) return
-        overlay.style.display = 'none'
-        document.body.style.overflow = ''
-        overlay.querySelector('img').removeAttribute('src')
-      }
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') hideImg()
-      })
-      function init() {
-        initImageViewer()
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init)
-      } else {
-        init()
-      }
-      document.addEventListener('astro:page-load', init)
     </script>
   </body>
 </html>

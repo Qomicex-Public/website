@@ -62,6 +62,26 @@ function detectPlatform(name) {
   return undefined
 }
 
+// 发布说明按小节标题（如「✨ 新增功能」「🐛 修复」）归类，渲染时据此显示不同图标。
+function parseChanges(body = '') {
+  const out = []
+  let kind = 'other'
+  for (const raw of body.split('\n')) {
+    const line = raw.trim()
+    const heading = line.match(/^#{1,6}\s+(.+)/)
+    if (heading) {
+      const h = heading[1]
+      kind = /修复|修正|fix|bug/i.test(h) ? 'fix'
+        : /新增|新功能|添加|feature|feat/i.test(h) ? 'feat'
+        : 'other'
+      continue
+    }
+    if (!line.startsWith('-') || /^-+$/.test(line)) continue
+    out.push({ text: line.replace(/^-\s*/, ''), kind })
+  }
+  return out
+}
+
 const rawReleases = await fetchAllReleases(`https://api.github.com/repos/${REPO}/releases`)
 const contributors = await fetchJSON(`https://api.github.com/repos/${REPO}/contributors`, 'contributors.json')
 
@@ -81,7 +101,7 @@ if (rawReleases) {
       url: a.browser_download_url,
       platform: detectPlatform(a.name),
     })),
-    changes: (r.body || '').split('\n').filter(l => l.trim().startsWith('-')).map(l => l.trim().replace(/^-\s*/, '')),
+    changes: parseChanges(r.body || ''),
   }))
 } else {
   const cached = await fetchJSON('', 'releases.json')

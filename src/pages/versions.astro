@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import VersionList from '../components/versions/VersionList.tsx';
 import releases from '../data/releases.json';
+import { normalizeChanges } from '../data/changes';
 import { t, langFromPath } from '../i18n';
 
 const lang = langFromPath(Astro.url.pathname)
@@ -63,7 +64,7 @@ const rows = sorted.map(r => {
     detailLabel: lang === 'en' ? 'GitHub' : 'GitHub 发布页',
     detailUrl: r.htmlUrl,
     changesLabel: t('versions.changes', lang),
-    changes: r.changes,
+    changes: normalizeChanges(r.changes),
     downloadsLabel: lang === 'en' ? 'Downloads' : '下载',
     downloads: Object.values(groups),
     downloadsSummary: lang === 'en'

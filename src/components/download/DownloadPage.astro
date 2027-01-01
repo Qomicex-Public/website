@@ -1,0 +1,180 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Icon } from 'astro-icon/components';
+import landscape from '../../assets/brand/night.svg?url';
+import { platforms } from '../../data/platforms';
+import { channels, platformIcon } from '../../data/downloads';
+import { t, langFromPath } from '../../i18n';
+import VersionSelector from './VersionSelector';
+import SystemRequirements from './SystemRequirements';
+import DownloadDialog from './DownloadDialog.astro';
+
+const lang = langFromPath(Astro.url.pathname)
+const en = lang === 'en'
+const base = en ? '/en' : ''
+const options = channels.map(({ id, version, date }) => ({
+  id, version, date,
+  title: id === 'pre' ? (en ? 'Preview' : '测试版') : (en ? 'Stable' : '正式版'),
+}))
+const guide = en ? [
+  ['Which architecture should I choose?', 'Most PCs use x64. Choose ARM64 for ARM hardware and Apple Silicon for M-series Macs. For Android, match the device ABI, usually arm64-v8a. For LoongArch64, choose Linux and the DEB or RPM package.'],
+  ['How do I install the launcher?', 'Open the EXE on Windows, drag the app from the DMG into Applications on macOS, or open the APK on Android. On Linux, make the AppImage executable or install the DEB or RPM. On FreeBSD, install the PKG with pkg add. Create an instance and choose a game version and loader. The launcher downloads Java and the game files.'],
+  ['What if the download stalls?', 'Reopen the download window and switch from the default proxy to the mirror or GitHub Direct. If the launcher won’t start, check the OS version, architecture and Java installation.'],
+  ['How do I check the installer?', 'Compare the version and file name with GitHub Releases. Avoid untrusted packages. If macOS cannot verify the developer, confirm the source before allowing the app in System Settings → Privacy & Security. Automatic updates use .sig files to verify integrity.'],
+] : [
+  ['不确定选哪种架构？', '普通电脑选 x64，ARM 设备选 ARM64，苹果 M 系列芯片选 Apple Silicon。Android 按设备 ABI 选择，通常是 arm64-v8a。龙芯 LoongArch64 请选择 Linux 下的 DEB 或 RPM。'],
+  ['下载后怎么安装？', 'Windows 运行 EXE，macOS 打开 DMG 并将应用拖到「应用程序」，Android 打开 APK。Linux 可为 AppImage 添加执行权限，或安装 DEB、RPM；FreeBSD 使用 pkg add 安装 PKG。首次启动后新建实例，选好游戏版本和加载器，启动器会自动下载 Java 和游戏文件。'],
+  ['下载慢或打不开怎么办？', '重新打开下载窗口，将默认代理切换为镜像源或 GitHub 直连。若安装后无法启动，请核对系统版本、处理器架构和 Java 环境。'],
+  ['如何确认安装包来源？', '请对照 GitHub Releases 核对版本号和文件名，不要安装来路不明的软件包。若 macOS 提示无法验证开发者，请先确认来源，再到「系统设置 → 隐私与安全性」允许打开。自动更新会使用 .sig 签名文件校验完整性。'],
+]
+const systems = platforms.flatMap(p => {
+  const key = p.os.toLowerCase()
+  const available = channels.filter(c => c.files.some(f => f.os === key))
+  return available.length ? [{ ...p, key, previewOnly: available[0].id === 'pre' }] : []
+})
+---
+<Base page="download">
+  <section class="site-width max-w-[64rem]">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1>{t('nav.download', lang)} <span class="sm:hidden">QML</span><span class="hidden sm:inline">Qomicex Launcher</span></h1>
+      <a href={`${base}/versions/`} class="inline-flex items-center gap-2 py-2 text-sm text-slate-300 hover:text-primary">
+        <Icon name="lucide:history" class="size-4" />{t('nav.versions', lang)}
+      </a>
+    </div>
+    {systems.length ? (
+      <div class="download-panel">
+        <div class="systems" role="group" aria-label={t('dlmodal.platform', lang)}>
+          {systems.map(({ os, key, previewOnly }) => (
+            <button type="button" data-system={key} aria-pressed="false">
+              <Icon name={platformIcon(os)} class="size-6" />
+              <span>{os}</span>
+              {previewOnly && <small>{en ? 'Preview only' : '仅测试版'}</small>}
+            </button>
+          ))}
+        </div>
+        <div class="download-body">
+          <div class="versions">
+            <h2 class="mb-4 text-lg font-semibold">{en ? 'Choose a release' : '选择版本'}</h2>
+            <VersionSelector label={t('dl.version', lang)} options={options} unavailable={en ? 'Not available' : '暂无此平台'} />
+            <p class="mt-4 min-h-[3.7em] text-sm text-muted-foreground" aria-live="polite">
+              <span data-advice="stable">{en ? 'Stable is recommended for everyday play.' : '日常游玩推荐正式版，优先保障稳定性。'}</span>
+              <span data-advice="pre" hidden>{en ? 'Preview builds offer early access to features and may contain bugs.' : '测试版可提前体验新功能，可能存在尚未解决的问题。'}</span>
+              <span data-advice="only" hidden>{en ? 'Only a preview build is available for this platform. Back up your worlds first.' : '此平台目前仅提供测试版，建议先备份存档。'}</span>
+            </p>
+          </div>
+          <div class="package">
+            <img src={landscape} alt="" width="1280" height="640" />
+            <div aria-live="polite" aria-atomic="true">
+              <div id="reco-plat" class="text-2xl font-semibold tracking-tight sm:text-3xl">{t('dl.recoFallback', lang)}</div>
+              <div id="reco-min" class="mt-2 text-sm text-slate-200"></div>
+            </div>
+            <button id="dl-btn" aria-haspopup="dialog" aria-describedby="package-hint" class="mt-6 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-emerald-300">
+              <Icon name="lucide:download" class="size-5" /><span id="dl-btn-label">{t(`dl.${options[0].id}`, lang)}</span>
+            </button>
+            <div id="package-hint" class="mt-3 text-sm text-slate-200">{en ? 'Choose architecture, format and source next.' : '下一步可调整架构、安装包格式和下载源。'}</div>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <p class="mt-8">{en ? 'No packages available. See ' : '暂无可用安装包，请查看 '}<a class="text-primary underline" href="https://github.com/Qomicex-Public/Qomicex.Tauri/releases">GitHub Releases</a></p>
+    )}
+    {systems.length > 0 && <noscript>
+      <style is:inline>.download-panel { display: none; }</style>
+      <p class="my-8"><a class="text-primary underline" href="https://github.com/Qomicex-Public/Qomicex.Tauri/releases">{en ? 'Download on GitHub Releases' : '前往 GitHub Releases 下载安装包'}</a></p>
+    </noscript>}
+    <SystemRequirements
+      title={t('dl.sysreq', lang)}
+      headers={en ? ['Platform', 'Architecture', 'Minimum OS', 'Support', 'Package'] : ['平台', '支持架构', '最低系统版本', '支持状态', '安装包']}
+      rows={platforms.map(p => ({
+        ...p, note: p.status === '实验性' ? undefined : en ? p.noteEn : p.note,
+        status: en ? (p.status === '稳定' ? 'Stable' : 'Experimental') : p.status,
+      }))}
+    />
+    <section class="mt-12">
+      <h2 class="mb-4 text-xl font-semibold">{t('dlmodal.guide', lang)}</h2>
+      {guide.map(([question, answer]) => (
+        <details class="group border-b first-of-type:border-t">
+          <summary class="flex items-center justify-between gap-3 py-4 font-medium hover:text-primary">
+            {question}<Icon name="lucide:chevron-down" class="size-4 shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <p class="max-w-[76ch] pb-5 text-sm text-muted-foreground">{answer}</p>
+        </details>
+      ))}
+      <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-primary underline-offset-4">
+        <a href={`${base}/faq/`} class="hover:underline">{en ? 'FAQ' : '常见问题'}</a>
+        <a href="https://docs.qomicex.top" class="hover:underline">{en ? 'Documentation' : '在线文档'}</a>
+        <a href="https://github.com/Qomicex-Public/Qomicex.Tauri/releases" class="hover:underline">GitHub Releases</a>
+      </div>
+    </section>
+  </section>
+  <DownloadDialog lang={lang} />
+</Base>
+
+<style>
+  .download-panel {
+    margin-block: 2rem 3.5rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.25rem;
+    background: hsl(var(--card));
+    overflow: clip;
+  }
+  .systems { display: flex; border-bottom: 1px solid hsl(var(--border)); }
+  .systems button {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    padding: 1.5rem .25rem;
+    font-weight: 600;
+    color: #c2cfdf;
+    transition: background-color .2s, color .2s;
+    outline-offset: -4px;
+  }
+  .systems button:hover { background: #ffffff08; color: white; }
+  .systems button[aria-pressed=true] {
+    color: hsl(var(--primary));
+    background: linear-gradient(transparent, hsl(var(--primary) / .08));
+    box-shadow: inset 0 -2px currentColor;
+  }
+  .systems small { font-size: .7rem; font-weight: 500; color: #ffda96; }
+  .download-body { display: grid; grid-template-columns: 1.03fr 1fr; }
+  .versions, .package { padding: clamp(1.5rem, 3.2vw, 2.5rem); }
+  .package {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-bottom: 5.5rem;
+    overflow: hidden;
+    background: #0d1b2e;
+  }
+  .package img {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 78% bottom;
+    mask-image: linear-gradient(100deg, #0002 15%, #0005 55%, black 95%);
+  }
+  @media (max-width: 1050px) {
+    .systems button { flex-direction: column; padding: 1rem 0 1.75rem; gap: .375rem; font-size: .875rem; }
+    .systems small { position: absolute; bottom: .5rem; }
+  }
+  @media (max-width: 767px) {
+    .download-body { grid-template-columns: minmax(0, 1fr); }
+    .versions, .package { padding: 1.25rem; }
+    .package { padding-bottom: 3rem; }
+    .download-panel { margin-block: 1.25rem 2.5rem; }
+  }
+  @media (max-width: 480px) {
+    .systems button { font-size: clamp(.65rem, 3.1vw, .8125rem); }
+    .systems small { font-size: clamp(.55rem, 2.5vw, .6875rem); }
+    .versions, .package { padding-inline: 1rem; }
+  }
+</style>

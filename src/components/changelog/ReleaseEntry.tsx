@@ -1,13 +1,15 @@
 // SSR 静态岛守卫（Card 渲染需要。见 src/lib/ssr-dom-shim.ts）
 import '../../lib/ssr-dom-shim';
 import { Badge } from '@qomicex/plugin-ui';
+import type { ChangeEntry } from '../../data/changes';
+import ChangeIcon from '../ChangeIcon';
 
 export interface ReleaseEntryProps {
   version: string;
   date: string;
   isPrerelease: boolean;
   prereleaseLabel: string;
-  changes: string[];
+  changes: ChangeEntry[];
   changesLabel: string;
   detailLabel: string;
   detailUrl: string;
@@ -32,7 +34,7 @@ export default function ReleaseEntry({
   return (
     <>
       {/* 版本标题行 */}
-      <div className="mb-3 flex items-baseline gap-3">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-lg font-semibold">v{version}</h2>
         <span className="text-xs text-muted-foreground">{date}</span>
         {isPrerelease && (
@@ -47,7 +49,12 @@ export default function ReleaseEntry({
       {/* 更新内容列表 */}
       <ul className="space-y-1 text-sm text-muted-foreground">
         {changes.length > 0
-          ? changes.map((c, i) => <li key={i}>• {c}</li>)
+          ? changes.map((c, i) => (
+              <li key={i} className="flex gap-2">
+                <ChangeIcon kind={c.kind} />
+                {c.text}
+              </li>
+            ))
           : <li className="italic opacity-60">{changesLabel}</li>}
       </ul>
       {/* 查看详情链接 */}

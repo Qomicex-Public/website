@@ -1,0 +1,328 @@
+---
+import { getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { screenshots } from '../../assets/screenshots';
+import { getFeatures, type Lang } from '../../i18n';
+import FeatureCard from './FeatureCard';
+
+const { lang } = Astro.props as { lang: Lang }
+const en = lang === 'en'
+const features = getFeatures(lang)
+const shortcuts = [
+  ['home', 'lucide:house', en ? 'Home' : '主界面', en ? 'Pick up where you left off' : '回到上次的世界'],
+  ['instances', 'lucide:layers', en ? 'Instances' : '实例管理', en ? 'Start a new adventure' : '为新冒险建立实例'],
+  ['resource-center', 'lucide:package', en ? 'Resources' : '资源中心', en ? 'Make it your own' : '装上喜欢的模组'],
+  ['world-preview', 'lucide:map', en ? 'Worlds' : '地图预览', en ? 'Plan your route' : '在地图上选个会合点'],
+  ['online', 'lucide:users', en ? 'Multiplayer' : '多人联机', en ? 'Bring your friends' : '叫上好友，一起出发'],
+] as const
+for (const [key] of shortcuts) {
+  if (!features.some(f => f.imgKey === key)) throw new Error(`Missing launcher chapter: ${key}`)
+}
+const allLabel = en ? 'All views' : '全部功能'
+const previews = await Promise.all(features.map(async ({imgKey, title}) => {
+  const src = screenshots[imgKey]
+  const small = await getImage({ src, width: 680, format: 'webp', quality: 78 })
+  return { imgKey, title, src: src.src, srcset: `${small.src} 680w, ${src.src} ${src.width}w` }
+}))
+const first = previews[0]
+---
+
+<section id="showcase" class="site-width" style={{'--intervals': shortcuts.length - 1}} aria-label={en ? 'Launcher preview' : '启动器预览'}>
+  <div class="stage">
+    <div class="switcher" data-reveal role="group" aria-label={en ? 'Choose a view' : '切换界面'}>
+      {shortcuts.map(([key, icon, title], i) => (
+        <button type="button" data-view={key} aria-label={title} title={title} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <Icon name={icon} class="size-[1.125rem]" /><span>{title}</span>
+        </button>
+      ))}
+      <div class="picker">
+        <button type="button" id="view-trigger" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="view-menu">
+          <span id="view-trigger-label">{allLabel}</span><Icon name="lucide:chevron-down" class="size-4" />
+        </button>
+        <ul id="view-menu" class="menu" role="listbox" aria-label={allLabel} hidden>
+          {previews.map(({imgKey, title, src, srcset}, i) => (
+            <li role="option" id={`view-${imgKey}`} data-option={imgKey} data-src={src} data-srcset={srcset} aria-selected={i === 0 ? 'true' : 'false'}>{title}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="story-body" data-reveal>
+      <button class="preview" id="zoom" aria-haspopup="dialog" aria-label={en ? 'Enlarge screenshot' : '放大截图'}>
+        <img id="shot" src={first.src} srcset={first.srcset} sizes="(max-width: 1023px) min(94vw, 680px), min(62vw, 760px)" width={screenshots.home.width} height={screenshots.home.height} alt={first.title} decoding="async" loading="lazy" />
+        <span class="absolute bottom-4 right-4 rounded-lg border border-white/15 bg-background/85 p-2 text-white"><Icon name="lucide:maximize-2" class="size-4" /></span>
+      </button>
+      <div class="captions" aria-live="polite">
+        {features.map(({imgKey, title, ...feature}, i) => (
+          <div hidden={i !== 0} data-caption={imgKey}>
+            <FeatureCard {...feature} title={shortcuts.find(([key]) => key === imgKey)?.[3] ?? title} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <dialog id="viewer" aria-label={en ? 'Screenshot' : '截图'} class="m-auto max-h-[96dvh] max-w-[96vw] cursor-zoom-out overflow-hidden rounded-xl bg-transparent">
+    <img alt="" class="max-h-[96dvh] max-w-[96vw] object-contain" />
+    <button class="absolute right-3 top-3 rounded-full border border-white/20 bg-background/90 p-2 text-white" aria-label={en ? 'Close' : '关闭'}><Icon name="lucide:x" class="size-5" /></button>
+  </dialog>
+</section>
+
+<script>
+  const trigger = document.getElementById('view-trigger') as HTMLButtonElement
+  const triggerLabel = document.getElementById('view-trigger-label')!
+  const menu = document.getElementById('view-menu')!
+  const picker = trigger.closest('.picker')!
+  const options = [...menu.querySelectorAll<HTMLElement>('[role="option"]')]
+  const shortcuts = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  const captions = [...document.querySelectorAll<HTMLElement>('[data-caption]')]
+  const shot = document.querySelector<HTMLImageElement>('#shot')!
+  const allLabel = triggerLabel.textContent!
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  const story = document.getElementById('showcase')!
+  const stage = story.querySelector<HTMLElement>('.stage')!
+  const header = document.querySelector<HTMLElement>('.site-header')!
+  let current = 'home'
+  let active = -1
+
+  function showView(key: string) {
+    if (key === current) return
+    const option = options.find(o => o.dataset.option === key) ?? options[0]
+    current = option.dataset.option!
+    shot.srcset = option.dataset.srcset!
+    shot.src = option.dataset.src!
+    shot.alt = option.textContent!.trim()
+    shortcuts.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === current)))
+    options.forEach(o => o.setAttribute('aria-selected', String(o.dataset.option === current)))
+    captions.forEach(el => el.hidden = el.dataset.caption !== current)
+    const matched = shortcuts.find(b => b.dataset.view === current)
+    picker.classList.toggle('picked', !matched)
+    triggerLabel.textContent = matched ? allLabel : option.textContent!.trim()
+  }
+
+  // 主线按钮跳到对应章节；从菜单浏览其他界面时，保留选择直到滚入下一章。
+  function chooseView(key: string) {
+    const index = shortcuts.findIndex(b => b.dataset.view === key)
+    if (index >= 0 && story.classList.contains('pinned')) {
+      const start = window.scrollY + story.getBoundingClientRect().top - header.offsetHeight
+      const offset = (story.offsetHeight - stage.offsetHeight) * index / (shortcuts.length - 1)
+      window.scrollTo({ top: start + offset, behavior: 'instant' })
+    }
+    showView(key)
+  }
+
+  function highlight() {
+    options.forEach((o, i) => o.classList.toggle('active', i === active))
+    if (active >= 0) trigger.setAttribute('aria-activedescendant', options[active].id)
+    else trigger.removeAttribute('aria-activedescendant')
+    options[active]?.scrollIntoView({ block: 'nearest' })
+  }
+
+  function setMenu(open: boolean) {
+    menu.hidden = !open
+    trigger.setAttribute('aria-expanded', String(open))
+    if (open) {
+      // 触发按钮靠近视口底部时向上展开，并限制面板高度避免超出屏幕。
+      const rect = trigger.getBoundingClientRect()
+      const below = window.innerHeight - rect.bottom
+      const above = rect.top - header.offsetHeight
+      const up = below < 300 && above > below
+      picker.classList.toggle('up', up)
+      menu.style.maxHeight = `${Math.min(352, Math.max(160, (up ? above : below) - 24))}px`
+    }
+    active = open ? options.findIndex(o => o.dataset.option === current) : -1
+    highlight()
+  }
+
+  trigger.addEventListener('click', () => setMenu(menu.hidden))
+  trigger.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (menu.hidden) { setMenu(true); return }
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length
+      highlight()
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (menu.hidden) return
+      e.preventDefault()
+      chooseView(options[active].dataset.option!)
+      setMenu(false)
+    } else if (e.key === 'Escape' && !menu.hidden) {
+      e.preventDefault()
+      setMenu(false)
+    } else if (e.key === 'Tab' && !menu.hidden) {
+      setMenu(false)
+    }
+  })
+  menu.addEventListener('click', e => {
+    const option = e.target instanceof Element ? e.target.closest<HTMLElement>('[role="option"]') : null
+    if (!option) return
+    chooseView(option.dataset.option!)
+    setMenu(false)
+    trigger.focus()
+  })
+  document.addEventListener('click', e => {
+    if (!menu.hidden && e.target instanceof Node && !picker.contains(e.target)) setMenu(false)
+  })
+  shortcuts.forEach(button => button.addEventListener('click', () => chooseView(button.dataset.view!)))
+  shot.addEventListener('load', () => {
+    if (motion.matches) shot.animate({ opacity: [.55, 1] }, { duration: 320, easing: 'ease-out' })
+  })
+
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!
+  document.getElementById('zoom')!.addEventListener('click', () => {
+    const full = viewer.querySelector('img')!
+    full.src = shot.src
+    full.alt = shot.alt
+    viewer.showModal()
+  })
+  viewer.addEventListener('click', () => viewer.close())
+
+  let chapter = -1
+  let frame = 0
+  function syncChapter() {
+    frame = 0
+    const range = story.offsetHeight - stage.offsetHeight
+    if (range <= 0) return
+    const distance = header.offsetHeight - story.getBoundingClientRect().top
+    const progress = Math.max(0, Math.min(1, distance / range))
+    const index = Math.round(progress * (shortcuts.length - 1))
+    if (index === chapter) return
+    chapter = index
+    showView(shortcuts[index].dataset.view!)
+  }
+
+  // 整个展示区放得下才吸附；横屏、放大字体和减少动效时仍能手动浏览。
+  function measure() {
+    const fits = stage.offsetHeight + header.offsetHeight <= window.innerHeight + 1
+    const pinned = motion.matches && fits
+    story.classList.toggle('pinned', pinned)
+    if (pinned) syncChapter()
+    else chapter = -1
+  }
+  measure()
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(stage)
+  motion.addEventListener('change', measure)
+  window.addEventListener('resize', measure)
+  window.addEventListener('pageshow', measure)
+  window.addEventListener('scroll', () => {
+    if (!frame && story.classList.contains('pinned')) frame = requestAnimationFrame(syncChapter)
+  }, { passive: true })
+</script>
+
+<style>
+  #showcase { scroll-margin-top: -1rem; }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: clamp(1.5rem, 5svh, 3.5rem);
+    padding-block: clamp(1rem, 3svh, 2.5rem);
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .stage { min-height: calc(100svh - var(--nav-height)); }
+    .pinned .stage { position: sticky; top: var(--nav-height); }
+    .pinned::after { content: ''; display: block; height: calc(var(--intervals) * 58svh); }
+    [data-caption]:not([hidden]) { animation: chapter-in .42s ease-out; }
+    @keyframes chapter-in {
+      from { opacity: 0; translate: 0 .75rem; }
+    }
+  }
+  .story-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+    justify-items: center;
+  }
+  .preview { grid-column: 2; max-width: max(28rem, 130svh - 16rem); }
+  .captions { grid-area: 1 / 1; display: grid; align-items: center; }
+  /* 以最高的文案占位，换章时截图和滚动距离均不跳动。 */
+  [data-caption] { grid-area: 1 / 1; }
+  [data-caption][hidden] { display: block; visibility: hidden; }
+  .switcher {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .35rem;
+  }
+  .switcher > button, .picker-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.6rem;
+    border-radius: .65rem;
+    padding: .5rem .95rem;
+    font-size: .875rem;
+    font-weight: 500;
+    color: #bdcbda;
+    transition: background-color .15s, color .15s;
+  }
+  .switcher > button:hover, .picker-trigger:hover { background-color: #ffffff10; color: white; }
+  .switcher > button[aria-pressed=true], .picker.picked .picker-trigger { color: hsl(var(--primary)); background: #47e79a1a; }
+  .picker { position: relative; }
+  .picker-trigger svg { transition: transform .15s; }
+  .picker-trigger[aria-expanded=true] { background-color: #ffffff10; color: white; }
+  .picker-trigger[aria-expanded=true] svg { transform: rotate(180deg); }
+  .menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + .4rem);
+    right: 0;
+    width: max-content;
+    min-width: 12rem;
+    max-width: min(18rem, calc(100vw - 2rem));
+    max-height: min(22rem, 60vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .35rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: .9rem;
+    background: hsl(var(--popover));
+    box-shadow: 0 22px 50px -16px #000d, 0 0 0 1px #ffffff0a inset;
+    text-align: left;
+  }
+  .menu[hidden] { display: none; }
+  .picker.up .menu { top: auto; bottom: calc(100% + .4rem); }
+  .menu [role=option] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: .55rem .7rem;
+    border-radius: .5rem;
+    font-size: .875rem;
+    line-height: 1.35;
+    color: #c3d0de;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .menu [role=option]:hover, .menu [role=option].active { background: #ffffff0f; color: white; }
+  .menu [role=option][aria-selected=true] { color: hsl(var(--primary)); }
+  .menu [role=option][aria-selected=true]::after { content: ''; flex: none; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
+  .preview {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: clamp(.25rem, .75vw, .6rem);
+    background: linear-gradient(160deg, #263b48, #172431 48%, #132332);
+    border-radius: clamp(.8rem, 2vw, 1.55rem);
+    border: 1px solid #b7e5ff30;
+    box-shadow: 0 24px 70px -30px #000a;
+    cursor: zoom-in;
+  }
+  .preview img { display: block; width: 100%; height: auto; border-radius: clamp(.55rem, 1.3vw, 1rem); }
+  @media (max-width: 1023px) {
+    .stage, .story-body { gap: clamp(1rem, 3svh, 2rem); }
+    .story-body { grid-template-columns: minmax(0, 1fr); }
+    .preview { grid-column: 1; max-width: clamp(14rem, 110svh - 22rem, 42.5rem); }
+    .captions { grid-area: 2 / 1; }
+    .switcher > button, .picker-trigger { padding-inline: .6rem; }
+  }
+  @media (max-width: 850px) {
+    .switcher { gap: .125rem; }
+    .switcher > button { flex: 0 1 2.875rem; min-height: 2.75rem; justify-content: center; padding-inline: 0; }
+    .switcher > button span { display: none; }
+    .picker-trigger { gap: .25rem; padding-inline: .375rem; font-size: .8125rem; }
+    #view-trigger-label { max-width: min(20vw, 8rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  }
+</style>

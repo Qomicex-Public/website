@@ -1,0 +1,255 @@
+---
+import { Icon } from 'astro-icon/components';
+import { channels, platformIcon } from '../../data/downloads';
+import { platforms } from '../../data/platforms';
+import { t, type Lang } from '../../i18n';
+
+const {lang} = Astro.props as {lang: Lang}
+const en = lang === 'en'
+const builds = channels.map(channel => ({ ...channel, label: t(`dl.${channel.id}`, lang) }))
+const sources = [
+  { label: t('dlmodal.sourceProxy', lang), prefix: 'https://gh-proxy.com/' },
+  { label: t('dlmodal.sourceMirror', lang), prefix: 'https://gh.lenmei233.top/' },
+  { label: t('dlmodal.sourceDirect', lang), prefix: '' },
+]
+---
+<dialog id="dl-dialog" aria-labelledby="dl-title" data-builds={JSON.stringify(builds)} class="m-auto max-h-[92dvh] rounded-2xl border border-border bg-card text-foreground shadow-2xl">
+  <div class="p-5 sm:p-7">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="dl-title" class="text-xl font-semibold">{t('dlmodal.platform', lang)}</h2>
+      <form method="dialog"><button id="dl-close" aria-label={en ? 'Close' : '关闭'} class="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-white"><Icon name="lucide:x" class="size-5" /></button></form>
+    </div>
+    <div id="dl-version" class="text-sm text-muted-foreground"></div>
+    <p id="dl-alternative" hidden class="mt-3 text-sm text-amber-200">
+      {en ? 'No package for your system in this release.' : '此版本暂无适用于当前系统的安装包。'}
+      <button type="button" class="text-primary underline underline-offset-4"></button>
+    </p>
+    <div id="dl-choices">
+      <div id="dl-plats" class="choices" role="group" aria-labelledby="dl-title">
+        {platforms.map(p => (
+          <button class="dl-plat" data-plat={p.os.toLowerCase()} data-min={p.minVersion} data-name={p.os}>
+            <Icon name={platformIcon(p.os)} class="size-5" />{p.os}
+            {p.status === '实验性' && <small>{en ? 'Experimental' : '实验性'}</small>}
+          </button>
+        ))}
+      </div>
+      <fieldset><legend>{t('dlmodal.arch', lang)}</legend><div id="dl-archs" class="choices"></div></fieldset>
+      <fieldset id="dl-type-section"><legend>{t('dlmodal.type', lang)}</legend><div id="dl-types" class="choices"></div></fieldset>
+      <fieldset>
+        <legend>{t('dlmodal.source', lang)}</legend>
+        <div id="dl-sources" class="choices">
+          {sources.map(({label, prefix}, i) => <button class="dl-source" data-src={i} data-prefix={prefix} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+        </div>
+      </fieldset>
+      <a id="dl-link" target="_blank" rel="noopener" class="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-3 font-semibold text-primary-foreground hover:bg-emerald-300">
+        <Icon name="lucide:download" class="size-5" />{t('dl.download', lang)} <span></span>
+      </a>
+    </div>
+    <a id="dl-fallback" hidden class="mt-5 text-primary underline" href="https://github.com/Qomicex-Public/Qomicex.Tauri/releases">GitHub Releases</a>
+    <div id="dl-thanks" hidden data-title={t('dlmodal.started', lang)} class="pt-5 text-sm text-muted-foreground">
+      <p>{t('dlmodal.retry', lang)}<a id="dl-retry" target="_blank" rel="noopener" class="text-primary underline">{t('dlmodal.retryLink', lang)}</a></p>
+      <p class="mt-2">{t('dlmodal.after', lang)}</p>
+      <form method="dialog" class="mt-6 flex items-center justify-between">
+        <a href="https://docs.qomicex.top" class="hover:text-white">{t('dlmodal.guide', lang)}</a>
+        <button id="dl-thanks-close" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground">{t('dlmodal.gotIt', lang)}</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { defaultArch, recommendedBuild } from '../../lib/download-selection'
+  import type { channels } from '../../data/downloads'
+  type Build = (typeof channels)[number] & { label: string }
+  const dialog = document.querySelector<HTMLDialogElement>('#dl-dialog')!
+  const builds: Build[] = JSON.parse(dialog.dataset.builds!)
+  const link = dialog.querySelector<HTMLAnchorElement>('#dl-link')!
+  const fallback = dialog.querySelector<HTMLAnchorElement>('#dl-fallback')!
+  const choices = document.getElementById('dl-choices')!
+  const thanks = document.getElementById('dl-thanks')!
+  const title = document.getElementById('dl-title')!
+  const platformTitle = title.textContent
+  const platforms = dialog.querySelectorAll<HTMLButtonElement>('[data-plat]')
+  const sources = dialog.querySelectorAll<HTMLButtonElement>('[data-src]')
+  const versions = document.querySelectorAll<HTMLButtonElement>('[data-ver]')
+  const ua = navigator.userAgent.toLowerCase()
+  const detected = ua.includes('android') ? 'android' : ua.includes('freebsd') ? 'freebsd' :
+    ua.includes('mac') && !ua.includes('windows') ? 'macos' : ua.includes('linux') ? 'linux' : 'windows'
+
+  const systems = document.querySelectorAll<HTMLButtonElement>('[data-system]')
+  const alternative = document.getElementById('dl-alternative')!
+  const recommended = recommendedBuild(builds, detected, defaultArch(detected, ua))
+  let preferred: Build | undefined
+  let build = recommended ?? builds.find(b => b.files.length) ?? builds[0]
+  let os: string = detected
+  let arch: string = defaultArch(os, ua)
+  let type = ''
+  let source = sources[0]
+
+  function options(key: 'arch' | 'type', labels: string[], selected: string) {
+    const row = document.getElementById(`dl-${key}s`)!
+    // Reuse the active control so keyboard focus survives a selection.
+    if (row.childElementCount !== labels.length || labels.some((value, i) => row.children[i].textContent !== value)) {
+      row.replaceChildren(...labels.map(value => {
+        const button = document.createElement('button')
+        button.className = `dl-${key}`
+        button.textContent = value
+        button.dataset[key] = value
+        return button
+      }))
+    }
+    for (const button of row.children) button.setAttribute('aria-pressed', String(button.textContent === selected))
+  }
+
+  function render() {
+    const files = build.files
+    const label = document.getElementById('dl-btn-label')
+    if (label) label.textContent = build.label
+    document.getElementById('dl-version')!.textContent = `${build.label} ${build.version}`
+    alternative.hidden = !!versions.length || !recommended || files.some(f => f.os === detected)
+    if (recommended && !alternative.hidden) alternative.querySelector('button')!.textContent = recommended.label
+    const reco = document.getElementById('reco-plat')
+    const min = document.getElementById('reco-min')
+    choices.hidden = !files.length
+    fallback.hidden = !!files.length
+    if (!files.length) {
+      fallback.href = build.url
+      if (reco && min) { reco.textContent = 'GitHub Releases'; min.textContent = '' }
+      return
+    }
+    if (!files.some(f => f.os === os)) {
+      setPlatform(Array.from(platforms).find(p => files.some(f => f.os === p.dataset.plat))!.dataset.plat!)
+    }
+    systems.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.system === os)))
+    versions.forEach((button, i) => {
+      button.disabled = !builds[i].files.some(f => f.os === os)
+      button.setAttribute('aria-selected', String(builds[i] === build))
+      button.tabIndex = builds[i] === build ? 0 : -1
+    })
+    const previewOnly = build.id === 'pre' && !builds.some(b => b.id === 'stable' && b.files.some(f => f.os === os))
+    document.querySelectorAll<HTMLElement>('[data-advice]').forEach(el => {
+      el.hidden = el.dataset.advice !== (previewOnly ? 'only' : build.id)
+    })
+    const compatible = files.filter(f => f.os === os)
+    const archs: string[] = [...new Set(compatible.map(f => f.arch))]
+    if (!archs.includes(arch)) arch = archs[0]
+    const packages = compatible.filter(f => f.arch === arch)
+    const types = [...new Set(packages.map(f => f.type))]
+    if (!types.includes(type)) type = ['EXE', 'DMG', 'AppImage', 'DEB'].find(t => types.includes(t)) ?? types[0]
+    const shortArch = arch === 'Apple Silicon (ARM64)' ? 'ARM64' : arch === 'Intel (x64)' ? 'x64' : arch.split(' ')[0]
+    platforms.forEach(button => {
+      const selected = button.dataset.plat === os
+      button.hidden = !files.some(f => f.os === button.dataset.plat)
+      button.setAttribute('aria-pressed', String(selected))
+      if (selected && reco && min) {
+        reco.textContent = `${button.dataset.name} · ${shortArch}`
+        min.textContent = `${button.dataset.min} · ${type}`
+      }
+    })
+    options('arch', archs, arch)
+    options('type', types, type)
+    document.getElementById('dl-type-section')!.hidden = types.length < 2
+    sources.forEach(button => button.setAttribute('aria-pressed', String(source === button)))
+    link.href = source.dataset.prefix! + packages.find(f => f.type === type)!.url
+    link.querySelector('span')!.textContent = `${shortArch} (${type})`
+  }
+
+  function setPlatform(next: string) {
+    os = next
+    arch = defaultArch(os, ua)
+    type = ''
+  }
+  systems.forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.system === os) return
+    setPlatform(button.dataset.system!)
+    build = recommendedBuild(builds, os, arch, preferred)!
+    render()
+  }))
+  versions.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      preferred = builds[index]
+      build = preferred
+      render()
+    })
+    button.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      const enabled = Array.from(versions).filter(b => !b.disabled)
+      if (enabled.length < 2) return
+      const offset = e.key === 'ArrowDown' ? 1 : -1
+      const other = enabled[(enabled.indexOf(button) + offset + enabled.length) % enabled.length]
+      other.click()
+      other.focus()
+    })
+  })
+  function open(next: Build) {
+    if (next !== build) setPlatform(detected)
+    build = next
+    title.textContent = platformTitle
+    thanks.hidden = true
+    render()
+    dialog.showModal()
+  }
+  alternative.querySelector('button')!.addEventListener('click', () => {
+    if (!recommended) return
+    setPlatform(detected)
+    build = recommended
+    render()
+    dialog.querySelector<HTMLButtonElement>('[data-plat][aria-pressed=true]')?.focus()
+  })
+  document.getElementById('dl-btn')?.addEventListener('click', () => open(versions.length ? build : builds[0]))
+  document.getElementById('dl-pre-btn')?.addEventListener('click', () => open(builds[1]))
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) dialog.close()
+    const button = e.target instanceof Element ? e.target.closest('button') : null
+    if (!button || !choices.contains(button)) return
+    const data = button.dataset
+    if (data.plat && data.plat !== os) setPlatform(data.plat)
+    if (data.arch) arch = data.arch
+    if (data.type) type = data.type
+    if (data.src !== undefined) source = button
+    render()
+  })
+  link.addEventListener('click', () => {
+    dialog.querySelector<HTMLAnchorElement>('#dl-retry')!.href = link.href
+    alternative.hidden = true
+    choices.hidden = true
+    thanks.hidden = false
+    title.textContent = thanks.dataset.title!
+    document.getElementById('dl-thanks-close')!.focus()
+  })
+  if (versions.length) render()
+</script>
+
+<style>
+  dialog { width: min(29rem, 94vw); max-width: none; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: download-in .32s cubic-bezier(.2, .8, .2, 1); }
+    dialog[open]::backdrop { animation: shade-in .24s ease-out; }
+    @keyframes download-in {
+      from { opacity: 0; transform: translateY(16px) scale(.95); }
+    }
+    @keyframes shade-in { from { opacity: 0; } }
+
+    /* 延迟退出顶层，让原生关闭按钮、Esc 和遮罩点击都能完成淡出。 */
+    dialog:not([open]), dialog:not([open])::backdrop {
+      opacity: 0;
+      transition: opacity .16s ease-in, transform .16s ease-in,
+                  display .16s allow-discrete, overlay .16s allow-discrete;
+    }
+    dialog:not([open]) { transform: translateY(8px) scale(.98); }
+  }
+  fieldset, #dl-plats { margin-top: 1.25rem; }
+  legend { color: #bdcbda; font-size: .8125rem; margin-bottom: .45rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .choices :global(button) {
+    padding: .55rem .8rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: .65rem;
+    font-size: .8125rem;
+    transition: background-color .15s, border-color .15s;
+  }
+  .choices :global(button:hover) { background: hsl(var(--accent)); }
+  .choices :global([aria-pressed=true]) { background: hsl(var(--primary) / .09); color: hsl(var(--primary)); border-color: hsl(var(--primary) / .6); }
+  .choices .dl-plat:not([hidden]) { display: flex; flex: 1 0 28%; flex-direction: column; justify-content: center; align-items: center; gap: .45rem; min-height: 4.75rem; padding: .5rem .25rem; }
+</style>

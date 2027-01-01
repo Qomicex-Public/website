@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import releases from '../../data/releases.json';
+import { normalizeChanges } from '../../data/changes';
 import ReleaseEntry from '../../components/changelog/ReleaseEntry';
 ---
 
@@ -10,13 +11,13 @@ import ReleaseEntry from '../../components/changelog/ReleaseEntry';
     {releases.length === 0 && <p class="text-muted-foreground">No changelog records.</p>}
     <div class="space-y-4">
       {releases.map(r => (
-        <div class="rounded-xl border border-border bg-card p-5">
+        <div data-release class="rounded-xl border border-border bg-card p-5 sm:p-7">
           <ReleaseEntry
             version={r.version}
             date={r.publishedAt.slice(0, 7)}
             isPrerelease={!!r.prerelease}
             prereleaseLabel="Preview"
-            changes={r.changes}
+            changes={normalizeChanges(r.changes)}
             changesLabel="No detailed changelog."
             detailLabel="GitHub Release"
             detailUrl={r.htmlUrl}

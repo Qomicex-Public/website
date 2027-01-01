@@ -8,7 +8,7 @@
  * 原图是 1483×1083 的 WebP，放在 public/ 里会被原样输出、拿不到长缓存、
  * 也没有多档尺寸（移动端被迫下载桌面尺寸）。改为从 src/assets 导入后：
  *   - 产物落到 /_astro/ 并带内容哈希 → immutable 长缓存，无需回源校验
- *   - 由 <Picture> 在构建期生成多档宽度 + AVIF/WebP 双格式
+ *   - 预览器仅为选中的界面请求适合屏幕宽度的 WebP，放大时再用原图
  */
 
 import home from './screenshots/home.webp'

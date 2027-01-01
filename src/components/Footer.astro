@@ -10,7 +10,9 @@ const links = [
   { href: 'https://github.com/Qomicex-Public', label: 'GitHub', external: true },
   { href: 'https://qm.qq.com/q/rKiwzrkg8w', label: t('footer.qq', lang), external: true },
   { href: 'https://afdian.com/a/QomicexLauncher', label: t('footer.afdian', lang), external: true },
-  { href: `${base}/about`, label: t('footer.about', lang) },
+  { href: `${base}/changelog/`, label: lang === 'en' ? 'Changelog' : '更新日志' },
+  { href: `${base}/faq/`, label: lang === 'en' ? 'FAQ' : '常见问题' },
+  { href: `${base}/about/`, label: t('footer.about', lang) },
   { href: `${base}/legal/user-agreement`, label: t('footer.agreement', lang) },
 ]
 ---

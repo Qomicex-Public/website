@@ -10,110 +10,53 @@ export interface HeaderProps {
   homeHref: string;
   brand: string;
   links: NavLink[];
-  /** 当前页路径（已归一化，如 /download/），用于高亮当前导航项 */
-  currentPath?: string;
+  currentPath: string;
   switchHref: string;
   switchLabel: string;
-  /** 切换目标语言（zh|en）：锚点携带该值，供脚本记录「用户显式选择」 */
-  switchLang?: string;
-  /** Logo 图源（由 Header.astro 用 astro:assets 按显示尺寸生成，带内容哈希） */
+  switchLang: string;
   logoSrc: string;
-  /** 1x/2x/3x 图源集，适配不同 DPR */
-  logoSrcSet?: string;
-  logoWidth?: number;
-  logoHeight?: number;
+  logoSrcSet: string;
+  logoWidth: number;
+  logoHeight: number;
+  children: React.ReactNode;
 }
 
-/**
- * 官网顶栏 — plugin-ui Button 原语 + Tabs 视觉语言导航。
- * 移动端开合仍由壳层 .astro 里的 vanilla 脚本驱动（#menu-btn / #nav-menu id 不变）。
- * 构建期静态渲染，无 hydration、零运行时 JS。
- *
- * 关于「导航为何不用 plugin-ui 的 Tabs 组件」（重要，勿回退）：
- * 读 node_modules/@qomicex/plugin-ui/dist/components/Tabs.js 可知它是受控组件——
- *   onClick 仅回调 onChange，指示器尺寸靠 useEffect 读取 offsetWidth 后写入，
- *   且 indicator 初始 style 为 width:0/height:0。
- * 本站全站零 client:* 指令（构建期 renderToString），无水合则：
- *   ① 点击不触发任何跳转（导航失效）；② 指示器永远 0×0（不可见）。
- * 且导航本质是跨页跳转而非同页切换内容，语义上应为 <a>。
- * 故此处以「Tabs 视觉语言」实现：横排等高铁底边框，
- * 当前项用 border-primary 指示条 + text-foreground + aria-current="page" 表达选中。
- */
-export default function Header({ homeHref, brand, links, currentPath, switchHref, switchLabel, switchLang, logoSrc, logoSrcSet, logoWidth, logoHeight }: HeaderProps) {
-  const norm = (p: string) => (p.endsWith('/') ? p : p + '/');
-  const current = currentPath ? norm(currentPath) : '';
-  const isActive = (href: string) => {
-    if (!current || href.startsWith('http')) return false;
-    return norm(href) === current;
-  };
-
+export default function Header({ homeHref, brand, links, currentPath, switchHref, switchLabel, switchLang, logoSrc, logoSrcSet, logoWidth, logoHeight, children }: HeaderProps) {
+  const norm = (p: string) => p.replace(/\/$/, '');
+  const en = switchLang === 'zh';
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <a href={homeHref} className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          <img
-            src={logoSrc}
-            srcSet={logoSrcSet}
-            width={logoWidth}
-            height={logoHeight}
-            alt="Qomicex Launcher"
-            className="h-6 w-auto"
-            decoding="async"
-          />
-          <span aria-hidden="true">{brand}</span>
+    <header className="site-header sticky top-0 z-50">
+      <div className="site-width flex h-full items-center justify-between">
+        <a href={homeHref} className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+          <img src={logoSrc} srcSet={logoSrcSet} width={logoWidth} height={logoHeight} alt="" className="h-8 w-auto" />
+          <span className="max-[420px]:hidden">{brand}</span>
+          <span className="min-[421px]:hidden">Qomicex</span>
         </a>
-        <Button
-          id="menu-btn"
-          variant="ghost"
-          size="icon"
-          className="cursor-pointer text-muted-foreground hover:text-foreground md:hidden"
-          aria-label="Menu"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-          </svg>
-        </Button>
-        <nav
-          id="nav-menu"
-          className="hidden max-md:fixed max-md:inset-x-0 max-md:top-14 max-md:border-b max-md:border-border max-md:bg-background/95 max-md:backdrop-blur-sm max-md:px-4 max-md:pb-4 md:block"
-        >
-          {/* 桌面端：Tabs 视觉语言 —— 横排、等高、底部指示条；移动端：纵向列表 */}
-          <ul className="flex items-center gap-0.5 max-md:flex-col max-md:items-stretch max-md:gap-0 max-md:pt-2">
-            {links.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <li key={link.href + link.label} className="max-md:w-full">
-                  <a
-                    href={link.href}
-                    target={link.external ? '_blank' : undefined}
-                    rel={link.external ? 'noopener' : undefined}
-                    aria-current={active ? 'page' : undefined}
-                    className={
-                      'relative inline-flex h-14 items-center px-3 text-sm transition-colors ' +
-                      'max-md:h-auto max-md:w-full max-md:rounded-lg max-md:px-3 max-md:py-2.5 ' +
-                      (active
-                        ? 'text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary max-md:after:hidden max-md:bg-accent'
-                        : 'text-muted-foreground hover:text-foreground max-md:hover:bg-accent')
-                    }
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-            <li className="max-md:mt-2 max-md:w-full max-md:border-t max-md:border-border max-md:pt-2">
-              <a
-                href={switchHref}
-                data-lang-switch={switchLang}
-                className="inline-flex h-14 items-center px-3 text-sm text-muted-foreground transition-colors hover:text-foreground max-md:h-auto max-md:w-full max-md:rounded-lg max-md:px-3 max-md:py-2.5 max-md:hover:bg-accent"
-              >
-                {switchLabel}
-              </a>
-            </li>
+        <nav id="nav-menu" aria-label={en ? 'Main' : '主导航'} className="hidden max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:max-h-[80dvh] max-lg:overflow-auto max-lg:border-b max-lg:bg-background max-lg:p-4 lg:block">
+          <ul className="flex flex-col gap-1 lg:flex-row lg:gap-2">
+            {links.map(({href, label, external}) => (
+              <li key={href}>
+                <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}
+                  aria-current={norm(href) === norm(currentPath) ? 'page' : undefined}
+                  className="flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
+                  {label}
+                  {external && <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 10 10 2M3 2h7v7" /></svg>}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
+        <div className="flex items-center gap-2 text-slate-300">
+          {children}
+          <span className="h-4 w-px bg-white/15" />
+          <a href={switchHref} hrefLang={switchLang} aria-label={en ? '切换到简体中文' : 'Switch to English'} data-lang-switch={switchLang} className="flex h-10 items-center gap-2 px-2 text-sm font-medium hover:text-white">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5h12M8 2v3m3 0C10 11 6 15 2 17m3-9 6 7m1 7 5-12 5 12m-8-4h6"/></svg>
+            {switchLabel}
+          </a>
+          <Button id="menu-btn" variant="ghost" size="icon" className="lg:hidden" aria-controls="nav-menu" aria-expanded="false" aria-label={en ? 'Menu' : '菜单'}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+          </Button>
+        </div>
       </div>
     </header>
   );
