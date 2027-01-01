@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import { getFaqs } from '../../data/faq.ts';
 import { langFromPath } from '../../i18n';
+import { faqPageJsonLd } from '../../lib/structured-data';
 import FaqItem from '../../components/faq/FaqItem';
 
 const lang = langFromPath(Astro.url.pathname)
 const faqs = getFaqs(lang)
 ---
 
-<Base title="FAQ" page="faq">
+<Base title="FAQ" page="faq" jsonLd={[faqPageJsonLd(lang, faqs)]}>
   <section class="mx-auto max-w-3xl px-4 py-16">
     <h1 class="mb-4 text-3xl font-bold">Frequently Asked Questions</h1>
     <p class="mb-8 text-sm leading-relaxed text-muted-foreground">
