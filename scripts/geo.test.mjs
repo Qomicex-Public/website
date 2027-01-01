@@ -95,10 +95,10 @@ test('FAQ entries have unique ids, valid categories and bilingual content', () =
   }
 })
 
-test('homepage FAQ subset is technical, bilingual and backs the FAQPage schema', () => {
+test('homepage FAQ subset covers features/platforms/versions/multiplayer/license and backs the FAQPage schema', () => {
   for (const lang of ['zh', 'en']) {
     const faqs = getHomeFaqs(lang)
-    assert.deepEqual(faqs.map(f => f.id), ['java-versions', 'loaders', 'crash-analysis', 'multiplayer', 'memory-tuning'])
+    assert.deepEqual(faqs.map(f => f.id), ['features', 'platforms', 'versions-loaders', 'multiplayer', 'license'])
     assert.equal(faqPageJsonLd(lang, faqs).mainEntity.length, 5)
     const all = getFaqs(lang)
     assert.deepEqual(faqs, faqs.map(f => all.find(a => a.id === f.id)))
