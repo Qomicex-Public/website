@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2027-01-01 22:22",
+  "updated": "2027-01-01 23:20",
   "paths": [],
   "docs": [
     {
@@ -156,6 +156,20 @@
       "tags": [
         "1-决策记录"
       ]
+    },
+    {
+      "path": "docs/junsi-dev-docs/1-决策记录/ADR-012-FAQ-重写为技术向-20-题-6-分类-首页展示-Java-加载器-日志-联机-内存-5-题.md",
+      "id": null,
+      "external": false,
+      "title": "ADR-012：FAQ 重写为技术向：20 题 6 分类，首页展示 Java/加载器/日志/联机/内存 5 题",
+      "original_path": null,
+      "explicit_tags": [],
+      "zh": null,
+      "i18n": null,
+      "schema": null,
+      "tags": [
+        "1-决策记录"
+      ]
     }
   ],
   "tags": {
@@ -170,7 +184,8 @@
       "docs/junsi-dev-docs/1-决策记录/ADR-008-修复首页被Bing拒绝索引-移除按系统语言自动跳转.md",
       "docs/junsi-dev-docs/1-决策记录/ADR-009-Bing评级违规整改-内容质量优先与淡化离线模式.md",
       "docs/junsi-dev-docs/1-决策记录/ADR-010-GEO-优化-构建期生成-llms-txt-FAQPage-WebSite-Organization-BreadcrumbList-ItemList-JSON-LD-robots-显式放行-AI-爬虫.md",
-      "docs/junsi-dev-docs/1-决策记录/ADR-011-GEO-第二轮-ai-txt-与-dateModified-补全-首页-FAQ-区块与-FAQPage-schema.md"
+      "docs/junsi-dev-docs/1-决策记录/ADR-011-GEO-第二轮-ai-txt-与-dateModified-补全-首页-FAQ-区块与-FAQPage-schema.md",
+      "docs/junsi-dev-docs/1-决策记录/ADR-012-FAQ-重写为技术向-20-题-6-分类-首页展示-Java-加载器-日志-联机-内存-5-题.md"
     ]
   }
 }

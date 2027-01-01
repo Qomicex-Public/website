@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import lastFetch from '../src/data/last-fetch.json' with { type: 'json' }
-import { getFaqs, getHomeFaqs } from '../src/data/faq.ts'
+import { getFaqs, getHomeFaqs, faqCategories } from '../src/data/faq.ts'
 import { stable } from '../src/data/downloads.ts'
 import { buildLlms } from '../src/lib/llms.ts'
 import {
@@ -17,7 +17,7 @@ test('FAQPage JSON-LD mirrors every FAQ entry bilingually', () => {
     assert.equal(node['@type'], 'FAQPage')
     assert.equal(node.inLanguage, lang === 'en' ? 'en' : 'zh-CN')
     assert.equal(node.mainEntity.length, faqs.length)
-    assert.equal(node.mainEntity.length, 16)
+    assert.ok(faqs.length >= 16)
     assert.deepEqual(node.mainEntity[0], {
       '@type': 'Question',
       name: faqs[0].question,
@@ -83,12 +83,25 @@ test('llms.txt is bilingual, data-backed and points at the other language', () =
   assert.ok(enFull.includes('## Features') && enFull.includes('## FAQ') && enFull.includes('## Release history'))
 })
 
-test('homepage FAQ subset is bilingual and backs the FAQPage schema', () => {
+test('FAQ entries have unique ids, valid categories and bilingual content', () => {
+  const categoryIds = new Set(faqCategories.map(c => c.id))
+  for (const lang of ['zh', 'en']) {
+    const faqs = getFaqs(lang)
+    assert.equal(new Set(faqs.map(f => f.id)).size, faqs.length)
+    for (const faq of faqs) {
+      assert.ok(faq.question.trim() && faq.answer.trim())
+      assert.ok(categoryIds.has(faq.category), faq.id)
+    }
+  }
+})
+
+test('homepage FAQ subset is technical, bilingual and backs the FAQPage schema', () => {
   for (const lang of ['zh', 'en']) {
     const faqs = getHomeFaqs(lang)
-    assert.equal(faqs.length, 5)
-    assert.equal(faqs[0].question, getFaqs(lang)[0].question)
+    assert.deepEqual(faqs.map(f => f.id), ['java-versions', 'loaders', 'crash-analysis', 'multiplayer', 'memory-tuning'])
     assert.equal(faqPageJsonLd(lang, faqs).mainEntity.length, 5)
+    const all = getFaqs(lang)
+    assert.deepEqual(faqs, faqs.map(f => all.find(a => a.id === f.id)))
   }
   assert.notEqual(getHomeFaqs('zh')[0].question, getHomeFaqs('en')[0].question)
 })

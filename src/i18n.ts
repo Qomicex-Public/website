@@ -19,7 +19,7 @@ const zh = {
   'seo.changelog.title': 'Qomicex Launcher（QML 启动器）更新日志 — 各版本更新内容与发布日期',
   'seo.changelog.desc': 'Qomicex Launcher（QML 启动器）的更新日志：按时间倒序记录每个版本的更新内容，包括多实例管理、模组安装、多人联机等功能的迭代详情。',
   'seo.faq.title': 'Qomicex Launcher（QML 启动器）常见问题 — 安装、模组与故障排查',
-  'seo.faq.desc': 'Qomicex Launcher（QML 启动器）常见问题解答：涵盖安装、Java 环境配置、启动失败排查、模组与整合包安装、多人联机等高频问题的处理方法。',
+  'seo.faq.desc': 'Qomicex Launcher（QML 启动器）技术向常见问题：Java 版本对应、模组加载器兼容、版本隔离与整合包迁移、EasyTier 联机排查、崩溃日志分析、内存与 JVM 调优、账户安全及插件权限。',
   'seo.legal.title': 'Qomicex Launcher（QML 启动器）用户协议 — 完整服务条款与许可范围',
   'seo.legal.desc': 'Qomicex Launcher（QML 启动器）用户协议：请在使用本软件前仔细阅读全部服务条款，了解您的权利与义务、软件许可范围及免责声明。',
 
@@ -109,7 +109,7 @@ const en: Record<string, string> = {
   'seo.changelog.title': 'Qomicex Launcher (QML Launcher) Changelog — Release Notes by Version',
   'seo.changelog.desc': 'The complete changelog for Qomicex Launcher (QML Launcher): what changed in every release across multi-instance, mods and multiplayer.',
   'seo.faq.title': 'FAQ — QML Launcher Help & Troubleshooting',
-  'seo.faq.desc': 'FAQs for Qomicex Launcher (QML Launcher): installation, Java setup, startup troubleshooting, mods and modpacks, and multiplayer issues.',
+  'seo.faq.desc': 'Technical FAQ for Qomicex Launcher (QML Launcher): Java version mapping, mod loader compatibility, instance isolation and modpack migration, EasyTier multiplayer debugging, crash log analysis, memory tuning, account security and plugin permissions.',
   'seo.legal.title': 'User Agreement — QML Launcher Terms of Service',
   'seo.legal.desc': 'The Qomicex Launcher (QML Launcher) user agreement: your rights, the GPL-3.0 license scope and the disclaimer.',
 

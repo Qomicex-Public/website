@@ -1,27 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getFaqs } from '../data/faq.ts';
+import { getFaqs, faqCategories } from '../data/faq.ts';
 import { langFromPath } from '../i18n';
 import { faqPageJsonLd } from '../lib/structured-data';
 import FaqItem from '../components/faq/FaqItem';
 
 const lang = langFromPath(Astro.url.pathname)
 const faqs = getFaqs(lang)
+const groups = faqCategories
+  .map(c => ({ ...c, items: faqs.filter(f => f.category === c.id) }))
+  .filter(g => g.items.length > 0)
 ---
 
 <Base title="常见问题" page="faq" jsonLd={[faqPageJsonLd(lang, faqs)]}>
   <section class="mx-auto max-w-3xl px-4 py-16">
     <h1 class="mb-4 text-3xl font-bold">常见问题</h1>
     <p class="mb-8 text-sm leading-relaxed text-muted-foreground">
-      以下整理 Qomicex Launcher（QML 启动器）使用过程中最常见的问题，涵盖版本与加载器支持、Java 环境、启动失败排查、实例迁移、模组与整合包安装、多人联机以及数据与隐私。若此处未能解决你的问题，请前往
+      以下按运行时与平台、实例与整合包、联机与下载、排障与性能、账户与安全、扩展与开源六类，整理使用中最常见的技术问题，涵盖 Java 版本对应、加载器兼容、版本隔离、整合包迁移、EasyTier 联机排查、崩溃日志分析、内存与 JVM 调优、插件权限等。若此处未能解决你的问题，请前往
       <a href="https://github.com/Qomicex-Public/Qomicex.Tauri/issues" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">GitHub Issues</a>
       提交，或在
       <a href="https://docs.qomicex.top" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">文档站</a>
       查阅详细的图文教程。
     </p>
-    <div class="space-y-2">
-      {faqs.map(faq => (
-        <FaqItem question={faq.question} answer={faq.answer} />
+    <div class="space-y-10">
+      {groups.map(group => (
+        <section>
+          <h2 class="mb-3 text-lg font-semibold">{group.zh}</h2>
+          <div class="space-y-2">
+            {group.items.map(faq => (
+              <FaqItem question={faq.question} answer={faq.answer} />
+            ))}
+          </div>
+        </section>
       ))}
     </div>
 

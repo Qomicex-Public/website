@@ -1,26 +1,36 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getFaqs } from '../../data/faq.ts';
+import { getFaqs, faqCategories } from '../../data/faq.ts';
 import { langFromPath } from '../../i18n';
 import { faqPageJsonLd } from '../../lib/structured-data';
 import FaqItem from '../../components/faq/FaqItem';
 
 const lang = langFromPath(Astro.url.pathname)
 const faqs = getFaqs(lang)
+const groups = faqCategories
+  .map(c => ({ ...c, items: faqs.filter(f => f.category === c.id) }))
+  .filter(g => g.items.length > 0)
 ---
 
 <Base title="FAQ" page="faq" jsonLd={[faqPageJsonLd(lang, faqs)]}>
   <section class="mx-auto max-w-3xl px-4 py-16">
     <h1 class="mb-4 text-3xl font-bold">Frequently Asked Questions</h1>
     <p class="mb-8 text-sm leading-relaxed text-muted-foreground">
-      Answers to the questions we see most often about Qomicex Launcher (QML Launcher): supported Minecraft versions and mod loaders, Java requirements, troubleshooting a launch failure, migrating instances, installing mods and modpacks, multiplayer, and how your data is handled. If your question is not covered here, please
+      Technical answers grouped into six sections — runtime and platforms, instances and modpacks, multiplayer and downloads, troubleshooting and performance, accounts and security, extensibility and license — covering Java version mapping, loader compatibility, version isolation, modpack migration, EasyTier multiplayer debugging, crash log analysis, memory tuning and plugin permissions. If your question is not covered here, please
       <a href="https://github.com/Qomicex-Public/Qomicex.Tauri/issues" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">open an issue on GitHub</a>
       or read the illustrated guides on the
       <a href="https://docs.qomicex.top" target="_blank" rel="noopener" class="text-primary underline underline-offset-2">documentation site</a>.
     </p>
-    <div class="space-y-2">
-      {faqs.map(faq => (
-        <FaqItem question={faq.question} answer={faq.answer} />
+    <div class="space-y-10">
+      {groups.map(group => (
+        <section>
+          <h2 class="mb-3 text-lg font-semibold">{group.en}</h2>
+          <div class="space-y-2">
+            {group.items.map(faq => (
+              <FaqItem question={faq.question} answer={faq.answer} />
+            ))}
+          </div>
+        </section>
       ))}
     </div>
 
